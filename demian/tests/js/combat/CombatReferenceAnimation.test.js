@@ -14,7 +14,7 @@ const root = new URL('../../../public/', import.meta.url);
 const bytes = path => readFileSync(new URL(path, root));
 const sha = data => createHash('sha256').update(data).digest('hex');
 
-function load(character = 'darya', profile = 'lite') {
+function load(character = 'helia', profile = 'lite') {
     const paths = combatReferenceFiles(character, profile);
     const manifest = JSON.parse(bytes(paths.manifest));
     const atlasBytes = bytes(paths.atlas);
@@ -51,17 +51,17 @@ test('DCS-V16-C publishes independent right and left clips for each character an
 
 test('the combat reference loader rejects mixed geometry, source revisions and move timings', () => {
     const { manifest, atlas, images } = load();
-    assert.throws(() => prepareCombatReference('arsal', 'lite', manifest, atlas, images), /revisions/);
+    assert.throws(() => prepareCombatReference('unknown', 'lite', manifest, atlas, images), /revisions/);
     const timing = structuredClone(manifest);
     timing.clips.right['light-1'].frameDurations[0] += 1;
-    assert.throws(() => prepareCombatReference('darya', 'lite', timing, atlas, images), /light-1/);
+    assert.throws(() => prepareCombatReference('helia', 'lite', timing, atlas, images), /light-1/);
     const badAtlas = structuredClone(atlas);
     badAtlas.frames.left['combat-idle'][0][0] = -1;
-    assert.throws(() => prepareCombatReference('darya', 'lite', manifest, badAtlas, images), /combat-idle/);
+    assert.throws(() => prepareCombatReference('helia', 'lite', manifest, badAtlas, images), /combat-idle/);
 });
 
 test('visual windup, contact, recovery and cancels match every simulation attack tick', () => {
-    const animation = new CombatReferenceAnimation(load('arsal').pack);
+    const animation = new CombatReferenceAnimation(load('helia').pack);
     for (const [moveId, move] of Object.entries(COMBAT_MOVES)) {
         const model = new CombatSimulation({ version: LEGACY_COMBAT_RULES_VERSION, seed: 125 });
         const clip = ATTACK_CLIPS[moveId];

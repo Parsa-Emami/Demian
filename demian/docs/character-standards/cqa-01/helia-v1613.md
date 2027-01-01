@@ -62,7 +62,7 @@ The project router, threejs-scene-setup, create-game-assets, game-feel and input
 
 ## Observed results for Practice 2.26.2
 
-The [source snapshot](https://github.com/Parsa-Emami/Demian/commit/6c4bfead37ed2ab0948e25d8cf39c2b405a74866) produced local release `bcc0c639bba1dc78` from a clean checkout. The exported snapshot also picks up Mojtaba 16.11 from [PR #290](https://github.com/Parsa-Emami/Demian/pull/290). Existing compatibility files are retained in the repository. The seven-profile review pack matched the independent first build byte for byte. Desktop is a review-only profile.
+The [source snapshot](https://github.com/Parsa-Emami/Demian/commit/6c4bfead37ed2ab0948e25d8cf39c2b405a74866) produced local release `bcc0c639bba1dc78` from a clean checkout. The seven-profile review pack matched the independent first build byte for byte. Desktop is a review-only profile.
 
 | Check | Observation |
 | --- | --- |
@@ -79,6 +79,6 @@ The Open World replay holds jump, releases movement after launch and leaves coll
 
 The local suite passed 1,113 JavaScript tests including nine atomic deployment tests. The exported atlas passed 22 motion continuity checks. Python passed 31 character generation tests and three playable animation tests. Character policy, skill integrity, UI layers, master motion, build bundle, lazy PWA manifest and final validation passed.
 
-[Boss Arena regression](evidence/helia-v1613-arena.json) passed on desktop and a phone-sized viewport rotated from portrait to landscape. The standard Step 23 Dino Run browser scenario also passed all four viewports.
+Boss Arena regression (historical run) passed on desktop and a phone-sized viewport rotated from portrait to landscape. The standard Step 23 Dino Run browser scenario also passed all four viewports.
 
 Chromium 143.0.7499.0 used software rendering. The phone layouts use touch emulation. Physical iOS and Android performance, independent art sign-off, integration into main and a new production deployment remain unverified for this candidate.

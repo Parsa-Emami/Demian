@@ -127,7 +127,7 @@ final class NativeRuntimeGatewayTest extends TestCase
         $verifier=app(\App\Services\Arcade\RunnerReplayVerifier::class);$version=$verifier->versionAt($clock->now());
         $calendar=(string)Str::uuid();
         foreach ([[$a,$oa],[$b,$ob]] as [$p,$owner]) app(\App\Infrastructure\Tenancy\DatabaseTenantCompetitions::class)->create($p->host->value,$owner,$calendar,'dino-run',$version,$clock->at->modify('-1 hour'),$clock->at->modify('+1 day'),'IRR',1000,1000);
-        $request=['competition'=>$calendar,'request'=>(string)Str::uuid(),'character'=>'darya','width'=>420];
+        $request=['competition'=>$calendar,'request'=>(string)Str::uuid(),'character'=>'helia','width'=>420];
         $this->postNative($a,'start',$ta,$request)->assertForbidden();
         $profile=['display_name'=>'Native player','policy'=>'native-fixture-v1','accepted'=>true];
         $this->postNative($a,'profile',$ta,$profile)->assertOk();
@@ -146,7 +146,7 @@ final class NativeRuntimeGatewayTest extends TestCase
         $week=$version===\Domain\Arcade\WeeklyContent::version('dino-run')?\Domain\Arcade\WeeklyContent::index($clock->at):null;
         while ($low<=$high) {
             $ticks=intdiv($low+$high,2);
-            try {$result=$verifier->verify($start['seed'],420,$ticks,$transitions,$week,'darya');break;}
+            try {$result=$verifier->verify($start['seed'],420,$ticks,$transitions,$week,'helia');break;}
             catch (\Illuminate\Validation\ValidationException $e) {
                 $message=$e->errors()['replay'][0]??'';
                 if ($message==='Replay ends before game over.') $low=$ticks+1;

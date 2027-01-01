@@ -5,15 +5,12 @@ import { paintHannaneh } from '../../resources/js/game/rendering2d/HannanehClass
 import { RoofCourse, sections, clamp } from '../../resources/js/game/games/roofline/RoofCourse.js';
 import { roofPose } from '../../resources/js/game/games/roofline/RoofPose.js';
 import { paintRoof } from '../../resources/js/game/games/roofline/RoofStage.js';
-import { subjects } from './subjects.mjs';
-import { paint } from './paint.mjs';
-import { climberPose } from './poses.mjs';
 
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas');
 const c = canvas.getContext('2d',{alpha:false});
 const settings = new SettingsStore();
-const roster = [{slug:'helia',name:'هلیا'}, {slug:'hannaneh',name:'حنانه'}, ...subjects];
+const roster = [{slug:'helia',name:'هلیا'}, {slug:'hannaneh',name:'حنانه'}];
 const query = new URLSearchParams(location.search);
 const looks = $('#cast');
 for (const subject of roster) looks.add(new Option(subject.name,subject.slug));
@@ -21,7 +18,6 @@ const slug = roster.find(a=>a.slug===query.get('look'))?.slug ?? 'helia';
 looks.value = slug;
 $('#back').href = 'play.html?look='+slug;
 looks.onchange = () => location.search = '?look='+looks.value;
-const subject = subjects.find(a=>a.slug===slug);
 const settingsKeys = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left',
     KeyA:'left', ArrowRight:'right', KeyD:'right', Space:'jump', ShiftLeft:'walk', ShiftRight:'walk' };
 const pressed = new Map();
@@ -46,8 +42,7 @@ function size() {
 function actor(ctx,state,reduced) {
     const pose=roofPose(state,slug,reduced);
     ctx.lineCap=ctx.lineJoin='round';
-    if (subject) paint(ctx,subject,art,climberPose(pose));
-    else if (slug==='helia') paintClimber(ctx,pose,art);
+    if (slug==='helia') paintClimber(ctx,pose,art);
     else {
         ctx.scale(pose.mirror?-1:1,1);
         paintHannaneh(ctx,pose,art);
@@ -164,12 +159,7 @@ async function launch() {
         image.src='assets/environments/'+file+'.webp';
         images.push(image);
     }
-    if(subject) {
-        art=new Image();
-        art.src='ensemble/'+slug+'.webp';
-        await art.decode();
-        if(art.naturalWidth!==1344 || art.naturalHeight!==208) throw Error('Wrong character strip');
-    } else art=(await subjectTexture(slug)).turnaround;
+    art=(await subjectTexture(slug)).turnaround;
     size();
     reset();
     bind();

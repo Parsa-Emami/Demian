@@ -5,8 +5,9 @@ import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const { chromium } = await import(process.env.DEMIAN_PLAYWRIGHT_MODULE ? pathToFileURL(process.env.DEMIAN_PLAYWRIGHT_MODULE).href : 'playwright');
-const root = resolve(import.meta.dirname, '../..'), playable = resolve(root, 'playable');
-const out = resolve(root, 'demian/docs/validation/dino-challenge');
+const root = resolve(import.meta.dirname, '../..');
+const playable = resolve(process.env.DEMIAN_QA_SITE ?? resolve(root, 'playable'));
+const out = resolve(process.env.DEMIAN_QA_REPORT_DIR ?? resolve(root, 'demian/storage/app/qa/dino-challenge'));
 await mkdir(out, { recursive: true });
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
     '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
@@ -26,27 +27,42 @@ const browser = await chromium.launch({ headless: true,
 const report = { browser: browser.version(), rendering: 'headless software Chromium', physicalDeviceMeasured: false,
     viewports: [], errors: [] };
 try {
-    for (const [width, height, seed, attacker] of [[1440, 900, 1, 'uzudi'], [390, 844, 3, 'amirreza'], [844, 390, 2, 'uzudi']]) {
+    for (const [width, height, seed, character] of [[1440, 900, 1, 'helia'], [390, 844, 3, 'hannaneh'], [844, 390, 2, 'helia']]) {
+        const attacker = character === 'helia' ? 'hannaneh' : 'helia';
         const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
             isMobile: width < 1000, hasTouch: width < 1000, reducedMotion: width === 844 ? 'reduce' : 'no-preference' });
         const page = await context.newPage(); page.on('pageerror', e => report.errors.push(e.message));
-        await page.goto(`http://127.0.0.1:${server.address().port}/`);
+        await page.goto(`http://127.0.0.1:${server.address().port}/#runner=classic`);
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu', null, { timeout: 45000 });
+        const press = selector => width < 1000 ? page.locator(selector).tap() : page.locator(selector).click();
+        await press('.menu-character-button');
+        await press(`[data-select-character="builtin-${character}"]`);
+        await page.waitForFunction(slug => window.demianGameApplication.characterVisuals.activeSlug === slug, character);
+        if (width >= 1000) await page.keyboard.press('Escape');
+        await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
         await page.evaluate(seed => window.demianGameApplication.launchGame('dino-run', { seed }), seed);
         await page.waitForFunction(() => window.demianGameApplication?.activeGame?.model.status === 'ready');
         assert.equal(await page.locator('[data-run-difficulty]').count(), 0);
         assert.ok(!(await page.locator('.runner-hud').innerText()).includes('سختی'));
-        const ready = await page.evaluate(() => {
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.environment.image);
+        const ready = await page.evaluate(attacker => {
             const g = window.demianGameApplication.activeGame;
-            return { attackerSprites: g.attackAvatars.size, spritesLoaded: [...g.attackAvatars.values()].every(a => a.texture.image.naturalWidth > 0),
+            g.model.nextEncounter = Infinity;
+            g.model.course = [{ anchor: 70, pickups: [], hazards: [{
+                anchor: 70, x: 415, y: 0, w: 40, h: 58, appearance: 'charge', attacker, response: 'jump',
+            }] }];
+            return { character: g.avatar.slug, variant: g.avatar.atlas.meta.variant,
+                spritesLoaded: g.avatar.texture.image.naturalWidth > 0,
                 backgroundLoaded: Boolean(g.environment.image), overflow: document.documentElement.scrollWidth > innerWidth + 1 };
-        });
-        assert.equal(ready.attackerSprites, 4); assert.equal(ready.spritesLoaded, true);
+        }, attacker);
+        assert.equal(ready.character, character);
+        assert.equal(ready.variant, 'runner');
+        assert.equal(ready.spritesLoaded, true);
         assert.equal(ready.backgroundLoaded, true); assert.equal(ready.overflow, false);
         await page.screenshot({ path: resolve(out, `ready-${width}x${height}.jpg`), quality: 90 });
         if (width < 1000) await page.locator('.runner-ready [data-input-press="jump"]').tap();
         else { await page.keyboard.down('Space'); await page.waitForTimeout(80); await page.keyboard.up('Space'); }
-        await page.waitForFunction(() => window.demianGameApplication.activeGame.model.obstacles.length > 0);
+        await page.waitForFunction(() => window.demianGameApplication.activeGame.model.y > 0);
         await page.screenshot({ path: resolve(out, `opening-${width}x${height}.jpg`), quality: 90 });
         await page.waitForFunction(() => window.demianGameApplication.sessionState === 'results', null, { timeout: 10000 });
         const loss = await page.evaluate(() => {
@@ -55,27 +71,23 @@ try {
         });
         assert.equal(loss.reason, 'attack'); assert.equal(loss.attacker, attacker); assert.ok(loss.time < 1.6);
         await page.screenshot({ path: resolve(out, `loss-${width}x${height}.jpg`), quality: 90 });
-        await page.evaluate(() => window.demianGameApplication.restartGame());
+        await press('[data-screen="results"] [data-shell-action="restart"]');
         await page.waitForFunction(() => window.demianGameApplication.activeGame.model.status === 'ready');
         const scene = await page.evaluate(() => {
-            const app = window.demianGameApplication, g = app.activeGame;
-            app.runtime.pause({ notifyGame: false }); g.model.status = 'running';
-            g.model.spawnIn = 100;
-            g.model.obstacles = [
-                { id: 1, type: 'attacker', attacker: 'uzudi', response: 'jump', appearance: 'charge', x: 210, previousX: 210, y: 0, w: 40, h: 58 },
-                { id: 2, type: 'attacker', attacker: 'amirreza', response: 'duck', appearance: 'pounce', x: 355, previousX: 355, y: 44, w: 40, h: 58 },
-                { id: 3, type: 'cactus', appearance: 'floor-fan', x: 510, previousX: 510, y: 0, w: 44, h: 56 },
-                { id: 4, type: 'cactus', appearance: 'traffic-cone', x: 620, previousX: 620, y: 0, w: 30, h: 46 }
-            ];
-            for (let i = 0; i < 25; i++) g.fixedUpdate(0);
-            g.updateHud();
-            g.fixedUpdate = () => {};
-            app.runtime.resume({ notifyGame: false });
+            const g = window.demianGameApplication.activeGame;
+            g.model.nextEncounter = Infinity;
+            g.model.course = [{ anchor: 42, pickups: [], hazards: [
+                { anchor: 21, attacker: 'helia', response: 'jump', appearance: 'charge', x: 124, y: 0, w: 40, h: 58 },
+                { anchor: 45, attacker: 'hannaneh', response: 'duck', appearance: 'pounce', x: 269, y: 44, w: 40, h: 58 },
+                { anchor: 70, response: 'jump', appearance: 'floor-fan', x: 424, y: 0, w: 44, h: 56 },
+                { anchor: 88, response: 'jump', appearance: 'traffic-cone', x: 534, y: 0, w: 30, h: 46 },
+            ] }];
             g.render(1);
             return { reducedMotion: g.environment.reducedMotion,
-                directions: [...g.attackAvatars.values()].map(a => a.direction) };
+                attacks: g.model.snapshot().obstacles.filter(o => o.attacker).map(o => o.response) };
         });
-        assert.ok(scene.directions.every(d => d === 'w')); assert.equal(scene.reducedMotion, width === 844);
+        assert.deepEqual(scene.attacks, ['jump', 'duck']);
+        assert.equal(scene.reducedMotion, width === 844);
         await page.waitForFunction(() => {
             const renderer = window.demianGameApplication.activeGame.context.renderer;
             const pixel = renderer.context2d.getImageData(20, Math.floor(renderer.canvas.height * .35), 1, 1).data;

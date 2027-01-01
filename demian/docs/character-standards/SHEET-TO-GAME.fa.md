@@ -56,14 +56,14 @@ node tools/qa/export_helia_sheets.mjs storage/app/qa/hannaneh-sheets hannaneh
 node tools/qa/classic_sheet_standard.mjs storage/app/qa/helia-sheets storage/app/qa/hannaneh-sheets
 ```
 
-برای بررسی همهٔ ظاهرها، از همان پوشه روی یک خروجی کامل Practice شامل `ensemble.json` اجرا کن. در نمونهٔ زیر خروجی در `../playable` قرار دارد. برای مقایسهٔ دیداری، در `cast.html#hannaneh` گزینهٔ «کنار هلیا» را روشن کن. بعد شخصیت هدف را انتخاب کن و همان حرکت و جهت را با گام تک‌فریم ببین. در `roofline.html` صعود را جداگانه بررسی کن.
+برای مقایسهٔ هلیا و حنانه، همان پوشهٔ خروجی تمرین را برای همهٔ آزمون‌ها به کار ببر.
 
 ```sh
 export DEMIAN_QA_SITE=../playable
 DEMIAN_VIEWS=normal,desktop,save node tools/qa/check_helia_family.mjs
-node tools/qa/check_runner_pose.mjs --ensemble
+node tools/qa/check_runner_pose.mjs
 node tools/qa/check_roofline.mjs
-DEMIAN_VIEWS=normal,desktop,save node tools/cast/check-practice.mjs "$DEMIAN_QA_SITE"
+node tools/qa/check_hannaneh_games.mjs
 ```
 
 آزمون فنی فقط انطباق خروجی‌ها را می‌سنجد. بازبینی هنری مستقل، آزمون گوشی واقعی، تأیید مالک و مجوز انتشار هر شخصیت مدارک جداگانه می‌خواهند. سابقهٔ بازبینی حنانه در ۳٫۴۲٫۰ با هش اصلی خودش حفظ شده است. هر تغییری در آن به پروندهٔ تازه نیاز دارد.

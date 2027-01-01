@@ -18,7 +18,7 @@ export class CharacterSystem {
   /**
    * Character Core V4 bridge: builds a CharacterDefinition from a
    * `character_manifest_v4.json` document + its paired animation manifest
-   * (e.g. darya_animation_manifest.json), then registers it exactly as
+   * (e.g. helia_animation_manifest.json), then registers it exactly as
    * `register()` would. Purely additive — `register`/`registerMany`/`spawn`
    * keep their original signatures and behaviour for existing callers such
    * as PhaserGameCore.registerCharacters().

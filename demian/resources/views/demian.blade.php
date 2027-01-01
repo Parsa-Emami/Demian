@@ -279,107 +279,6 @@
                     <details class="arcade-panel manager-details mt-4 rounded-[28px] p-4">
                         <summary class="manager-details__summary">
                             <span>
-                                <small class="arcade-label">Import character</small>
-                                <strong>افزودن Sprite Sheet</strong>
-                            </span>
-                            <span aria-hidden="true">＋</span>
-                        </summary>
-
-                        <form
-                            data-character-form
-                            class="mt-4 grid gap-3"
-                            enctype="multipart/form-data"
-                        >
-                            <label class="grid gap-1.5">
-                                <span class="text-xs text-zinc-400">نام کاراکتر</span>
-                                <input
-                                    class="arcade-input"
-                                    name="name"
-                                    type="text"
-                                    maxlength="80"
-                                    required
-                                    placeholder="مثلاً Nika"
-                                >
-                            </label>
-
-                            <label class="grid gap-1.5">
-                                <span class="text-xs text-zinc-400">Slug انگلیسی</span>
-                                <input
-                                    class="arcade-input"
-                                    name="slug"
-                                    type="text"
-                                    maxlength="100"
-                                    dir="ltr"
-                                    placeholder="nika"
-                                >
-                            </label>
-
-                            <label
-                                data-drop-zone
-                                class="arcade-drop-zone cursor-pointer p-3 text-center"
-                            >
-                                <input
-                                    class="sr-only"
-                                    name="sprite_sheet"
-                                    type="file"
-                                    accept="image/png,image/webp"
-                                    required
-                                >
-
-                                <div class="grid place-items-center gap-2">
-                                    <img
-                                        data-sheet-preview
-                                        class="max-h-28 max-w-full object-contain"
-                                        alt=""
-                                    >
-
-                                    <div>
-                                        <strong class="text-xs text-fuchsia-200">
-                                            PNG / WEBP Sprite Sheet
-                                        </strong>
-                                        <p class="mt-1 text-[10px] text-zinc-500">
-                                            فایل را رها یا انتخاب کن
-                                        </p>
-                                    </div>
-                                </div>
-                            </label>
-
-                            <label class="grid gap-1.5">
-                                <span class="text-xs text-zinc-400">Atlas JSON</span>
-                                <input
-                                    class="arcade-input text-xs"
-                                    name="atlas"
-                                    type="file"
-                                    accept="application/json,.json"
-                                    required
-                                >
-                            </label>
-
-                            <input
-                                name="settings"
-                                type="hidden"
-                                value='{"walk_speed":3.2,"run_speed":6.2,"jump_force":6.5,"scale":1}'
-                            >
-
-                            <p
-                                data-form-error
-                                class="rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-xs text-red-200"
-                                hidden
-                            ></p>
-
-                            <button
-                                data-character-submit
-                                type="submit"
-                                class="arcade-button w-full"
-                            >
-                                افزودن کاراکتر
-                            </button>
-                        </form>
-                    </details>
-
-                    <details class="arcade-panel manager-details mt-4 rounded-[28px] p-4">
-                        <summary class="manager-details__summary">
-                            <span>
                                 <small class="arcade-label">Controls</small>
                                 <strong>راهنمای کنترل‌ها</strong>
                             </span>
@@ -552,7 +451,7 @@
                 <section data-screen="motion-comparison" class="shell-screen shell-screen--modal motion-lab" role="dialog" aria-modal="true" aria-labelledby="motion-lab-title" aria-hidden="true" hidden>
                     <div class="motion-lab__panel">
                         <header class="motion-lab__header">
-                            <div><p class="shell-kicker">DEMIAN / MOTION STUDIO</p><h2 id="motion-lab-title">الگوی مادر حرکت</h2><p>تصویر فعلی شخصیت‌ها را کنار الگوی مفصلی مشترک ببین؛ اعضای هر خانواده با یک فاز حرکت می‌کنند.</p></div>
+                            <div><p class="shell-kicker">DEMIAN / MOTION STUDIO</p><h2 id="motion-lab-title">الگوی مادر حرکت</h2><p>حرکت شخصیت‌ها را کنار الگوی مشترک هلیا مقایسه کن.</p></div>
                             <button type="button" data-shell-action="close-modal" class="shell-button shell-button--ghost" data-screen-autofocus aria-label="بستن مقایسهٔ حرکت">بستن</button>
                         </header>
                         <div class="motion-lab__toolbar">
@@ -565,8 +464,8 @@
                         </div>
                         <label class="motion-lab__timeline">فاز مشترک <output data-motion-phase-value>0٪</output><input data-motion-phase type="range" min="0" max="99" step="1" value="0" aria-label="فاز مشترک حرکت"></label>
                         <div class="motion-lab__cards" data-motion-cards></div>
-                        <p class="motion-lab__note">نقطهٔ طلایی یعنی تماس پا با زمین. تصویر فعلی هنوز از اطلس اختصاصی شخصیت است؛ الگوی مادر، مرجع انتقال هنری پس از بازبینی نمونه‌هاست.</p>
-                        <details class="motion-lab__roster"><summary>خانوادهٔ حرکتی هر ۱۲ شخصیت</summary><p data-motion-roster></p></details>
+                        <p class="motion-lab__note">نقطهٔ طلایی زمان تماس پا با زمین را نشان می‌دهد.</p>
+                        <details class="motion-lab__roster"><summary>خانوادهٔ حرکتی شخصیت‌ها</summary><p data-motion-roster></p></details>
                     </div>
                 </section>
 

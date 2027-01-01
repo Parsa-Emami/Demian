@@ -9,7 +9,7 @@ test('closed picker queues portraits and reopening observes only unrendered entr
     const seen = [], painted = [];
     const cards = [{}, {}];
     const ui = Object.assign(Object.create(CharacterManagerUI.prototype), {
-        previewRows: new WeakMap([[cards[0], 'helia'], [cards[1], 'darya']]),
+        previewRows: new WeakMap([[cards[0], 'helia'], [cards[1], 'hannaneh']]),
         listElement: { querySelectorAll: () => cards },
         root: { dataset: { sidebarState: 'collapsed' } },
         previewObserver: { observe: canvas => seen.push(canvas), disconnect: () => { seen.length = 0; } },
@@ -34,7 +34,7 @@ test('closed picker queues portraits and reopening observes only unrendered entr
     ui.root.dataset.sidebarState = 'expanded';
     ui.syncPreviewVisibility();
     ui.syncPreviewVisibility();
-    assert.deepEqual(painted, ['darya']);
+    assert.deepEqual(painted, ['hannaneh']);
 });
 
 test('Dino Run overlaps the background for a single-sheet runner and never waits on the optional layer', async t => {

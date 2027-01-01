@@ -104,7 +104,7 @@ test('Phase 1: offline entry is always practice for every game and cannot emit l
     });
     for (const { id } of GAME_CATALOG) {
         const run = id === 'dino-run'
-            ? await service.start({ width: 420, character: 'darya' })
+            ? await service.start({ width: 420, character: 'helia' })
             : await service.startTurnRun(id, { gameplay: id === 'after-hours' || id === 'cafe-rush' });
         assert.equal(run.mode, 'practice', id);
     }

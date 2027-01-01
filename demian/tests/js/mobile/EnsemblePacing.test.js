@@ -22,7 +22,7 @@ function trial(game, look, fps = 60) {
     const report = session.stop();
     const count = report.frameIntervalMs.count;
     const samples = [0, 30000].map(activeMs => ({ game, look, rig, character: rig, state: 'playing', activeMs,
-        actions: 5, progress: 2, runningSeconds: activeMs / 1000, passed: 1, draws: 12, round: 1, loaded: 4, limit: 8 }));
+        actions: 5, progress: 2, runningSeconds: activeMs / 1000, passed: 1, round: 1, loaded: 4, limit: 8 }));
     const changes = [{ quality: 'high', level: 3, explicit: false, adaptive: true,
         width: 780, height: 1688, pixelRatio: 2, tier: 'high', frame: 1, atMs: 20, look }];
     return { game, look, build, report, samples, errors: [], renderer: 'software', pinHigh: false,
@@ -34,14 +34,14 @@ function trial(game, look, fps = 60) {
 test('each scheduled game covers the full roster with short and sustained criteria kept separate', () => {
     const workflow = readFileSync(new URL('../../../../.github/workflows/practice-ensemble.yml', import.meta.url), 'utf8');
     assert.deepEqual(workflow.match(/game: \[([^\]]+)\]/)[1].split(', '), practiceRoutes);
-    assert.equal(new Set(roster).size, 29);
+    assert.equal(new Set(roster).size, 2);
     const rows = practiceRoutes.flatMap(game => roster.map(look =>
-        scoreLook(trial(game, look, look === 'mojtaba' ? 30 : 60), game, look, build)));
+        scoreLook(trial(game, look, look === 'hannaneh' ? 30 : 60), game, look, build)));
     assert.ok(rows.every(r => r.sustained15min === 'insufficient-data'));
     const result = summarize(rows, practiceRoutes, roster, build);
-    assert.equal(result.expected, 232);
+    assert.equal(result.expected, 16);
     assert.equal(result.outside, 8);
-    assert.equal(result.passed, 224);
+    assert.equal(result.passed, 8);
     assert.equal(result.missing, 0);
     assert.throws(() => summarize(rows.slice(1), practiceRoutes, roster, build));
     const partial = summarize([{ game: 'open-world', look: 'helia', status: 'incomplete', error: 'failed' }],
@@ -51,10 +51,10 @@ test('each scheduled game covers the full roster with short and sustained criter
 });
 
 test('substituted looks, partial timing, a blank screen or reduced settings are invalid evidence', () => {
-    const check = r => scoreLook(r, 'boss-arena', 'mojtaba', build);
-    const baseline = trial('boss-arena', 'mojtaba');
+    const check = r => scoreLook(r, 'boss-arena', 'hannaneh', build);
+    const baseline = trial('boss-arena', 'hannaneh');
     for (const change of [
-        r => r.samples[0].look = 'helia', r => r.samples[1].draws = 0, r => r.samples[1].activeMs--,
+        r => r.samples[0].look = 'helia', r => r.samples[1].character = 'helia', r => r.samples[1].activeMs--,
         r => r.report.frameRates[0].pacing.windows.pop(), r => r.report.targetSegments[0].character = 'mixed',
         r => r.report.firstPlayableFrames[0].gameId = 'open-world', r => r.report.metadata.settings.finish = 'classic',
         r => r.report.eventToRenderSubmissionMs.count = 0, r => r.errors.push('page error'),

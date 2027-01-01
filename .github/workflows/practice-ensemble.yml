@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       strict:
-        description: Fail if any of the 232 active rounds misses the short pacing target
+        description: Fail if any of the 16 active rounds misses the short pacing target
         type: boolean
         default: true
       pin_high:
@@ -53,7 +53,7 @@ jobs:
           cache-dependency-path: demian/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium --only-shell
-      - name: Play all 29 characters with real touch input
+      - name: Play both characters with real touch input
         run: node tools/device-lab/ensemble-pacing.mjs "$GAME" "$RUNNER_TEMP/ensemble"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

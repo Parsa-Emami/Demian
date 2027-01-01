@@ -44,7 +44,7 @@ The art plan chooses the real pose count from visible timing, shape, continuity 
 
 Each clip records `animationId`, `characterId`, `standardVersion`, `direction`, `frameCount`, `frameDurations`, `loop`, `pivot`, `anchor`, `rootMotion`, `groundContact`, `weaponSocket`, `effectSocket`, `hitboxTimeline`, `hurtboxTimeline`, `eventTimeline`, `cancelWindows`, `invulnerabilityWindows`, `transitionRules`, `atlasPath`, `assetVersion` and `contentHash`. The placement and anchor contract applies before and after trimming. Each build emits six profiles from the approved art source with byte, decoded-memory and geometry evidence.
 
-Reference reviews start with Darya, Arsal and Helia from the live manifest. The engineering preview resolves existing character art with named walk, run, air, landing and dodge fallbacks and impact effects. The new Guardian atlas is an original practice candidate. Both require the applicable character art and device approvals before the full combat experience can enter an active production catalog.
+Reference reviews start with Helia and Hannaneh from the live manifest. The engineering preview resolves existing character art with named walk, run, air, landing and dodge fallbacks and impact effects. The new Guardian atlas is an original practice candidate. Both require the applicable character art and device approvals before the full combat experience can enter an active production catalog.
 
 
 ## Mandatory DCU clean-sheet art and joystick foundation (DCU-19 onward)
@@ -112,9 +112,9 @@ Use the original [16.9 Runner seal](cqa-01/helia-v169.json) and the [16.18 world
 2. During a strike, the first active simulation tick selects pose 4. The windup, active duration, recovery, cancellation and hitboxes come from the move rules. Replay the same input at multiple display rates and quality tiers. Check that dodge, hitstop, knockback and the next attack stay on their original ticks. Keep the eight phase-specific slide exits in the separate Runner.
 3. Record paired captures with the cape folded and extended, wings spread and tucked, and any elemental hand or wing layers on and off. Check the anatomical left wrist in both facings. Compare cue visibility, silhouette and targeting at concealment entry and reveal. Test Helia with her rabbit visible, concealed and restored. Preserve collision and damage results in each run.
 
-### Mojtaba 16.18 · winged fighter
+### Paired combat review
 
-Follow [§63.25](DCS-V16-ULTIMATE-MASTER-PROMPT.md) in both facings. Keep the glasses, beard, left wristwatch and shoulder roots stable. Fold the wings during recovery. Anchor ember punches and the violet Pixel Spirit to the attacking hand. Render all eight Arena actions in the same logical cell as travel. Compare jab, power, guard and recoil against the original simulation timing and hit volumes. Keep Moonstep exclusive to Helia.
+Check both facings against Helia. Match the action timeline and contact positions for Hannaneh with her own identity, clothing and hair. Compare jab, power, guard and recoil against the original simulation timing and hit volumes. Keep Moonstep exclusive to Helia.
 
 ### Caspian — مسیر دوبعدی Unreal
 

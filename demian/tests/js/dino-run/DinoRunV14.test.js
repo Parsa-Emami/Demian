@@ -1,3 +1,4 @@
+import '../fixtures/classicPages.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -31,29 +32,25 @@ test('runner sends a real slide state to the shared avatar, then releases it wit
     game.fixedUpdate(1 / 60, { jump: true, jumpHeld: true }); assert.equal(lastActor.airborne, true);
 });
 
-test('each installed character has a dense, independent low slide cycle and correct wing metadata', () => {
+test('each installed character has a dense, independent low slide cycle and grounded locomotion', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const version = characterPackVersion(slug);
         const atlas = JSON.parse(readFileSync(resolve(import.meta.dirname,
             `../../../public/assets/characters/${slug}/${slug}-atlas-v${version}-mobile.json`), 'utf8'));
         const { run, slide } = atlas.sideViewAnimations ?? atlas.animations;
-        if (version === 14) {
-            assert.equal(Object.keys(atlas.frames).length, 672);
-            assert.equal(run.frames.length, 80);
-        }
-        assert.equal(slide.frames.length, version === 14 ? 64 : 8);
+        assert.equal(version, 16);
+        assert.equal(slide.frames.length, 8);
         assert.equal(slide.loop, true);
         const running = new Set(run.frames);
         assert.ok(slide.frames.every(f => !running.has(f) && atlas.frames[f]));
         assert.equal(atlas.render.dedicatedSlide, true);
         assert.equal(atlas.render.frameBlend, false);
-        if (characterManifestEntry(slug).locomotionStyle === 'wing-assisted') assert.deepEqual(atlas.movement.wingPoweredStates,
-            ['run', 'sprint', 'takeoff', 'jump', 'fall', 'slide']);
+        assert.equal(characterManifestEntry(slug).locomotionStyle, 'ground-runner');
     }
 });
 
-test('old character selections recover to Darya while the new characters persist across games', () => {
-    let value = 'ronak';
+test('stale selections recover to Helia and the current pair persist across games', () => {
+    let value = 'retired';
     const storage = {
         getItem: () => value,
         setItem: (_key, next) => { value = next; },
@@ -63,15 +60,15 @@ test('old character selections recover to Darya while the new characters persist
         },
     };
     const service = new CharacterVisualService({ storage });
-    assert.equal(service.activeSlug, 'darya');
+    assert.equal(service.activeSlug, 'helia');
     assert.equal(value, null);
-    service.setActiveSlug('uzudi'); assert.equal(value, 'uzudi');
-    service.setActiveSlug('ronak'); assert.equal(service.activeSlug, 'uzudi');
-    assert.equal(new CharacterVisualService({ storage }).activeSlug, 'uzudi');
-    service.setActiveSlug('tiam'); assert.equal(value, 'tiam');
-    assert.equal(new CharacterVisualService({ storage }).activeSlug, 'tiam');
-    service.setActiveSlug('amirreza'); assert.equal(value, 'amirreza');
-    assert.equal(new CharacterVisualService({ storage }).activeSlug, 'amirreza');
+    for (const slug of ['hannaneh', 'helia']) {
+        service.setActiveSlug(slug);
+        assert.equal(value, slug);
+        service.setActiveSlug('retired');
+        assert.equal(service.activeSlug, slug);
+        assert.equal(new CharacterVisualService({ storage }).activeSlug, slug);
+    }
 });
 
 test('switching characters evicts older decoded sheets while retaining recent and in-use images', async () => {
@@ -81,15 +78,15 @@ test('switching characters evicts older decoded sheets while retaining recent an
         loads += 1;
         return { slug, variant, image: { naturalWidth: 1536, naturalHeight: 1536 } };
     };
-    const darya = await service.loadPack('darya');
-    await service.loadPack('setayesh');
-    assert.equal(await service.loadPack('darya'), darya);
-    await service.loadPack('uzudi');
+    const helia = await service.loadPack('helia', 'runtime');
+    await service.loadPack('hannaneh', 'runtime');
+    assert.equal(await service.loadPack('helia', 'runtime'), helia);
+    await service.loadPack('helia', 'detail');
     assert.equal(service.packCache.size, 2);
-    assert.equal(service.packCache.has('setayesh:runtime'), false);
-    assert.equal(darya.image.naturalWidth, 1536);
+    assert.equal(service.packCache.has('hannaneh:runtime'), false);
+    assert.equal(helia.image.naturalWidth, 1536);
     assert.equal(loads, 3);
-    await service.loadPack('setayesh');
+    await service.loadPack('hannaneh', 'runtime');
     assert.equal(loads, 4);
     assert.equal(service.packCache.size, 2);
 });

@@ -100,14 +100,14 @@ final class TenantGameCatalogTest extends TestCase
         self::assertSame(['dino-run'],$bnd->nativeCatalog($h,$ta)['games']);
         $s->update($h,$oa,1,1,0,['cafe-drift']);
         self::assertSame([],$bnd->nativeCatalog($h,$ta)['games']);
-        $this->deny(fn()=>$bnd->nativeStart($h,$ta,$calendar,(string)Str::uuid(),'darya',420));
+        $this->deny(fn()=>$bnd->nativeStart($h,$ta,$calendar,(string)Str::uuid(),'helia',420));
         self::assertSame(0,DB::table('dea_native_runs')->count());
         $s->update($h,$oa,2,1,0,['dino-run']);
-        $start=$bnd->nativeStart($h,$ta,$calendar,(string)Str::uuid(),'darya',420);
+        $start=$bnd->nativeStart($h,$ta,$calendar,(string)Str::uuid(),'helia',420);
         self::assertSame($version,$start['rules_version']);
         app(DatabaseSubscriptions::class)->execute($p,$a->tenantId,(string)Str::uuid(),'cancel',2);
         self::assertSame([],$bnd->nativeCatalog($h,$ta)['games']);
-        $this->deny(fn()=>$bnd->nativeStart($h,$ta,$calendar,(string)Str::uuid(),'darya',420));
+        $this->deny(fn()=>$bnd->nativeStart($h,$ta,$calendar,(string)Str::uuid(),'helia',420));
         self::assertSame(1,DB::table('dea_native_runs')->count());self::assertSame(0,DB::table('arcade_coupons')->count());
     }
     public function test_closed_domain_and_default_profile(): void

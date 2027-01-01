@@ -13,10 +13,10 @@ const dt = 1 / 60;
 const vector = index => ({ x: Math.cos(index * Math.PI / 4), z: Math.sin(index * Math.PI / 4) });
 const actor = () => new CanvasCharacterAvatar({ slug: 'helia', atlas, player: true, image: {} });
 
-const mojtaba = JSON.parse(readFileSync(new URL(
-    '../../public/assets/characters/mojtaba/practice-v16/mojtaba-atlas-v16-runtime.json', import.meta.url)));
+const hannaneh = JSON.parse(readFileSync(new URL(
+    '../../public/assets/characters/hannaneh/hannaneh-atlas-v16-runtime.json', import.meta.url)));
 
-for (const pack of [atlas, mojtaba]) test(pack.meta.slug + ' crosses the shortest arc in all 56 moving turns, keeping stride phase and identity', () => {
+for (const pack of [atlas, hannaneh]) test(pack.meta.slug + ' crosses the shortest arc in all 56 moving turns, keeping stride phase and identity', () => {
     for (const gait of ['walk', 'run', 'sprint']) {
         for (const [from, heading] of DIRECTIONS.entries()) for (const [to, target] of DIRECTIONS.entries()) {
             if (from === to) continue;
@@ -93,7 +93,7 @@ test('Release at every gait pose reaches the next foot and settles in under 300 
 test('Impulse poses track braking monotonically with unchanged endpoints and isolate the runner', () => {
     assert.ok(usesHeliaWorldMotion(atlas));
     assert.equal(usesHeliaWorldMotion(atlas, true), false);
-    for (const [slug, artRevision] of [['darya', '16.11'], ['helia', '16.10'], ['helia', '16.9']]) {
+    for (const [slug, artRevision] of [['unknown', '16.11'], ['helia', '16.10'], ['helia', '16.9']]) {
         assert.equal(usesHeliaWorldMotion({ meta: { slug, artRevision } }), false);
     }
     for (const [state, { duration }] of Object.entries(IMPULSE_ACTIONS)) {
@@ -179,13 +179,13 @@ test('Both café games keep the same distance and pose history at 30, 60 and 120
     }
 });
 
-test('Weighted travel recognises the sealed winged rig and preserves the Helia 16.12 path', async () => {
+test('Weighted travel recognises the matching Practice rig and preserves the Helia 16.12 path', async () => {
     const { usesWeightedTravel } = await import('../../resources/js/game/characters/motion/HeliaWorldMotion.js');
     assert.equal(usesWeightedTravel(atlas), true);
-    assert.equal(usesWeightedTravel(mojtaba), true);
-    assert.equal(usesHeliaWorldMotion(mojtaba, true), false);
+    assert.equal(usesWeightedTravel(hannaneh), true);
+    assert.equal(usesHeliaWorldMotion(hannaneh, true), false);
     assert.equal(usesHeliaWorldMotion({ meta: { ...atlas.meta, variant: 'runner' } }), false);
-    for (const meta of [{ variant: 'runner' }, { slug: 'mojtaba' }, { artRevision: '16.12' }]) {
+    for (const meta of [{ variant: 'runner' }, { slug: 'unknown' }, { artRevision: '16.12' }]) {
         assert.equal(usesWeightedTravel({ meta: { ...atlas.meta, ...meta } }), false);
     }
     assert.equal(usesHeliaWorldMotion({ meta: { slug: 'helia', artRevision: '16.12' } }), true);

@@ -9,10 +9,8 @@ import { bindContours, bindFaceArt, bindWorldArt } from '../../resources/js/game
 import { exposure } from '../../resources/js/game/rendering2d/ClassicFootPlant.js';
 import { classicRunnerPose } from '../../resources/js/game/characters/motion/ClassicRunnerMotion.js';
 import { roofPose } from '../../resources/js/game/games/roofline/RoofPose.js';
-import { followsHelia, heliaFamily } from '../../tools/cast/motion-family.mjs';
-import { pair } from '../../tools/cast/lock.mjs';
-import { subjects } from '../../tools/cast/subjects.mjs';
-import { buildMotion } from '../../tools/cast/timeline.mjs';
+import standard from '../../docs/character-standards/cqa-01/classic-pair-3.42.0.json' with { type: 'json' };
+import { buildMotion } from '../../tools/qa/helia_timeline.mjs';
 import { heliaReference } from '../../tools/qa/helia_family_reference.mjs';
 import { ascent } from './fixtures/lantern-replay.mjs';
 
@@ -21,22 +19,20 @@ const read = path => readFileSync(resolve(import.meta.dirname, '../..', path));
 const world = name => JSON.parse(read('../playable/assets/starlight/helia/16.19/world/' + name + '.json'));
 const image = ({ image }) => ({ naturalWidth:image.width, naturalHeight:image.height });
 
-test('the reference pair and every selectable appearance use Helia with their own registered identity', () => {
+test('the only selectable characters keep their own registered identity', () => {
     assert.equal(lock.reference, LEAD);
     assert.equal(LEAD, 'helia');
     assert.deepEqual(lock.characters, CLASSIC_PRACTICE_CAST);
-    assert.deepEqual(pair.map(actor => actor.slug), lock.characters);
-    assert.deepEqual(pair.map(actor => actor.sheetSha256), [lock.sourceSheetSha256, lock.hannanehSheetSha256]);
-    const cast = [...pair, ...subjects];
-    assert.deepEqual(cast.map(actor => actor.slug).sort(), [...heliaFamily].sort());
-    assert.equal(new Set(heliaFamily).size, cast.length);
-    const identities = cast.map(actor => {
-        assert.ok(followsHelia(actor.slug), actor.slug);
-        const digest = createHash('sha256').update(read(actor.source)).digest('hex');
-        assert.equal(digest, actor.stripSha256 ?? actor.sheetSha256, actor.slug);
+    assert.deepEqual(lock.characters, ['helia', 'hannaneh']);
+    assert.deepEqual(Object.keys(standard.subjects), lock.characters);
+    const identities = lock.characters.map(slug => {
+        const { source, sheetSha256 } = standard.subjects[slug];
+        const digest = createHash('sha256').update(read(source)).digest('hex');
+        assert.equal(digest, sheetSha256, slug);
         return digest;
     });
-    assert.equal(new Set(identities).size, cast.length);
+    assert.deepEqual(identities, [lock.sourceSheetSha256, lock.hannanehSheetSha256]);
+    assert.equal(new Set(identities).size, lock.characters.length);
 });
 
 test('all world, runner, combat and Lantern poses retain the baseline Helia tracks in both motion modes', () => {

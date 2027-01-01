@@ -15,7 +15,6 @@ import { preloadCharacterRoster } from '../performance/CharacterRosterStartup.js
 import {
     BUILTIN_CHARACTER_SLUGS,
     builtinCharacterAssetPair,
-    isRetiredCharacter,
     normalizeSpriteVariant,
 } from '../characters/CharacterVisualContract.js';
 
@@ -25,19 +24,10 @@ const BUILTIN_DEFINITIONS = Object.freeze(BUILTIN_CHARACTER_SLUGS.map((slug) => 
     settings: { ...CHARACTER_MOVEMENT_SETTINGS, asset_pack_version: characterManifestEntry(slug).packVersion,
         production_status: characterManifestEntry(slug).productionStatus,
         locomotion_style: characterManifestEntry(slug).locomotionStyle ?? 'ground-runner',
-        ...(slug === 'tiam' ? { companion: 'homayoun', companion_always_visible: true } : {}),
-        ...(characterManifestEntry(slug).locomotionStyle === 'wing-assisted' ? { signature_action: 'slide' } : {}),
     },
 })));
 
 const BUILTIN_SLUGS = new Set(BUILTIN_CHARACTER_SLUGS);
-const BUILTIN_DEFINITION_SLUGS = new Set(BUILTIN_DEFINITIONS.map((character) => character.slug));
-
-for (const slug of BUILTIN_CHARACTER_SLUGS) {
-    if (!BUILTIN_DEFINITION_SLUGS.has(slug)) {
-        throw new Error(`Missing built-in character definition: ${slug}`);
-    }
-}
 
 function builtinAssetPair(slug, variant = 'mobile') {
     return builtinCharacterAssetPair(slug, variant);
@@ -151,47 +141,7 @@ export default class CharacterManager {
     }
 
     ensureBuiltinCharacters() {
-        if (BUILTIN_CHARACTER_SLUGS.length === 1) {
-            this.characters = [cloneBuiltin(BUILTIN_DEFINITIONS[0], this.spriteVariant)];
-            return;
-        }
-        const existingBySlug = new Map(
-            this.characters.map((character) => [character.slug, character])
-        );
-
-        const builtins = BUILTIN_DEFINITIONS.filter((definition) => BUILTIN_SLUGS.has(definition.slug)).map((definition) => {
-            const builtin = cloneBuiltin(definition, this.spriteVariant);
-            const existing = existingBySlug.get(builtin.slug);
-
-            if (!existing) {
-                return builtin;
-            }
-
-            return {
-                ...builtin,
-                ...existing,
-                // Runtime and bundled atlas must always remain a matching pair.
-                sprite_url: builtin.sprite_url,
-                atlas_url: builtin.atlas_url,
-                is_builtin: true,
-                settings: {
-                    ...builtin.settings,
-                    ...(existing.settings ?? {}),
-                    // Built-in characters always share one canonical world size.
-                    ...CHARACTER_MOVEMENT_SETTINGS,
-                    asset_pack_version: builtin.settings.asset_pack_version,
-                    production_status: builtin.settings.production_status,
-                    locomotion_style: builtin.settings.locomotion_style,
-                },
-            };
-        });
-
-        const customCharacters = this.characters.filter(
-            (character) => !character.is_builtin && !isRetiredCharacter(character.slug) && !BUILTIN_DEFINITION_SLUGS.has(character.slug) && character.sprite_url && character.atlas_url
-        );
-
-        builtins.sort((a, b) => BUILTIN_CHARACTER_SLUGS.indexOf(a.slug) - BUILTIN_CHARACTER_SLUGS.indexOf(b.slug));
-        this.characters = [...builtins, ...customCharacters];
+        this.characters = BUILTIN_DEFINITIONS.map(definition => cloneBuiltin(definition, this.spriteVariant));
     }
 
     rosterRecords(activeId = this.activeRecord?.id) {
@@ -524,66 +474,8 @@ export default class CharacterManager {
             throw new Error('کاراکتر انتخاب‌شده پیدا نشد.');
         }
 
-        if (record.is_builtin) {
-            if (!String(record.id).startsWith('builtin-')) {
-                try {
-                    await this.repository.activate(record.id);
-                } catch (error) {
-                    console.warn(
-                        'Built-in activation was kept locally because persistence is unavailable.',
-                        error
-                    );
-                }
-            }
-
-            await this.select(record.id);
-            this.eventBus.emit('characters:changed', this.characters);
-            return { ...record, is_active: true };
-        }
-
-        const activated = await this.repository.activate(id);
-        const index = this.characters.findIndex(
-            (character) => String(character.id) === String(id)
-        );
-        if (index >= 0) {
-            this.characters[index] = { ...this.characters[index], ...activated };
-        }
-
-        await this.select(activated.id);
-        this.eventBus.emit('characters:changed', this.characters);
-        return activated;
-    }
-
-    async create(formData) {
-        if (BUILTIN_CHARACTER_SLUGS.length === 1) throw new Error('در این نسخه فقط هلیا در دسترس است.');
-        const created = await this.repository.create(formData);
-        await this.reload();
-        return created;
-    }
-
-    async remove(id) {
-        const record = this.characters.find(
-            (character) => String(character.id) === String(id)
-        );
-
-        if (record?.is_builtin) {
-            throw new Error('کاراکترهای داخلی بازی قابل حذف نیستند.');
-        }
-
-        await this.repository.remove(id);
-        const removedWasActive = String(this.activeRecord?.id) === String(id);
-        this.disposeEntity(id);
-        await this.reload();
-
-        if (removedWasActive) {
-            const next =
-                this.characters.find((character) => character.is_active) ??
-                this.characters[0];
-
-            if (next) {
-                await this.select(next.id, { preservePosition: false });
-            }
-        }
+        await this.select(record.id);
+        return this.activeRecord;
     }
 
     update(deltaTime, input, movementBasis) {

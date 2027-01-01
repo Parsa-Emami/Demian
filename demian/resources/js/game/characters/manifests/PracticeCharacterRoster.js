@@ -1,16 +1,13 @@
 import hannaneh from '../../../../game/hannaneh-practice.json' with { type: 'json' };
-import mojtaba from '../../../../game/mojtaba-practice.json' with { type: 'json' };
-import rez from '../../../../game/rez-practice.json' with { type: 'json' };
-import zohre from '../../../../game/zohre-practice.json' with { type: 'json' };
 import animation from '../../../../game/playable-human-animation-v1.json' with { type: 'json' };
 import { CLASSIC_PRACTICE_CAST, LEAD } from '../ReleaseCast.js';
 
 const metaName = slug => `demian-${slug}-practice`;
-export const PRACTICE_CHARACTERS = Object.freeze([hannaneh, rez, zohre, mojtaba].map(definition => {
+export const PRACTICE_CHARACTERS = Object.freeze([hannaneh].map(definition => {
     const root = `assets/characters/${definition.slug}/${definition.packDirectory ? definition.packDirectory + '/' : ''}`;
     return Object.freeze({
         ...definition,
-        ...(CLASSIC_PRACTICE_CAST.includes(definition.slug) ? { releaseAfter: LEAD } : {}),
+        releaseAfter: LEAD,
         accessories: Object.freeze(definition.accessories),
         motionFamily: definition.family,
         isDefaultActive: false,
@@ -40,5 +37,6 @@ export function enabledPracticeCharacters() {
 export function practiceCharactersFor(release) {
     if (release === true) return PRACTICE_CHARACTERS;
     if (release === false) return [];
-    return release ?? enabledPracticeCharacters();
+    if (release == null) return enabledPracticeCharacters();
+    return PRACTICE_CHARACTERS.filter(({ slug }) => release.some(candidate => candidate.slug === slug));
 }

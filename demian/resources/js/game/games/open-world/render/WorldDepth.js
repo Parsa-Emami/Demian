@@ -1,6 +1,6 @@
 import { architectureDepthPieces, legacyDepthPieces } from './LegacyDepth.js';
 
-const priority = { legacy: 0, architecture: 1, scenery: 2, find: 3, rabbit: 4, pishi: 5, actor: 6, player: 7 };
+const priority = { legacy: 0, architecture: 1, scenery: 2, find: 3, rabbit: 4, actor: 5, player: 6 };
 const contact = z => Math.round(z * 4096);
 
 export const CROSSING_SPAN = .56;

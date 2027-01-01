@@ -19,15 +19,19 @@ def sha(path):
 
 def files_for(slug, version):
     directory = ASSETS / slug
-    source = directory / f'source-v{version}'
+    if slug == 'hannaneh':
+        source = ROOT / 'sources/hannaneh-v17'
+    else:
+        source = directory / f'source-v{version}'
     if not source.is_dir():
         raise SystemExit(f'PRODUCTION BLOCKED: missing authored source: {slug}')
-    paths = [*sorted(path for path in source.rglob('*') if path.is_file()),
-             directory / f'{slug}-preview-v{version}.png',
-             directory / 'manifests' / f'{slug}_identity_contract.json']
+    paths = sorted(path for path in source.rglob('*') if path.is_file())
+    paths.extend(path for path in sorted(directory.rglob('*')) if path.is_file() and path not in paths)
+    paths.extend(path for path in sorted((ROOT / 'public/assets/classic' / slug).rglob('*')) if path.is_file())
     for variant in VARIANTS:
-        paths.extend([directory / f'{slug}-atlas-v{version}-{variant}.json',
-                      directory / f'{slug}-spritesheet-v{version}-{variant}.png'])
+        atlas = directory / f'{slug}-atlas-v{version}-{variant}.json'
+        if atlas not in paths or atlas.with_name(json.loads(atlas.read_text())['meta']['image']) not in paths:
+            raise SystemExit(f'PRODUCTION BLOCKED: missing {slug} {variant} pack.')
     return {str(path.relative_to(ROOT)): sha(path) for path in paths}
 
 def main():

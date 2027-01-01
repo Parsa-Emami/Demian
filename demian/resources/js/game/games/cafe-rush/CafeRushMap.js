@@ -21,8 +21,8 @@ export const RUSH_SPOTS = freezeCafe([
 ]);
 
 export const RUSH_GUESTS = freezeCafe({
-    setayesh: { x: 3.55, z: -27.8 },
-    uzudi: { x: -3.5, z: -45.5 },
+    host: { x: 3.55, z: -27.8 },
+    barista: { x: -3.5, z: -45.5 },
 });
 
 export const RECIPES = freezeCafe({

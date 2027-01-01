@@ -8,95 +8,35 @@ import cv2
 from PIL import Image
 
 from build_character_pack_v15 import (
-    aligned_tween, authored_runner_sequences, helia_runner_timing, pack_runner_sequences, retime_darya_runner,
+    authored_runner_sequences, helia_runner_timing, pack_runner_sequences,
 )
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTERS = ROOT / 'public/assets/characters'
-RUNNERS = ('darya', 'uzudi', 'helia')
+RUNNERS = ('helia',)
 CELL = 96
-SOURCE_COLUMNS = 4
-SOURCE_ROWS = 8
 
 
 def read_atlas(slug, version=15):
     return json.loads((CHARACTERS / slug / f'{slug}-atlas-v{version}-mobile.json').read_text(encoding='utf-8'))
 
 
-def load_poses(source, rows=SOURCE_ROWS):
-    with Image.open(source) as sheet:
-        if sheet.size != (SOURCE_COLUMNS * CELL, rows * CELL):
-            raise ValueError(f'{source}: expected {SOURCE_COLUMNS} columns and {rows} rows of {CELL}px cells')
-        return [
-            sheet.crop((x, y, x + CELL, y + CELL)).convert('RGBA')
-            for y in range(0, sheet.height, CELL)
-            for x in range(0, sheet.width, CELL)
-        ]
-
-
-def inbetweens(poses, steps=2):
-    frames = []
-    for i, pose in enumerate(poses):
-        next_pose = poses[(i + 1) % len(poses)]
-        frames.append(pose)
-        frames.extend(aligned_tween(pose, next_pose, step / steps) for step in range(1, steps))
-    return frames
-
-
-def breathing(frame, pivot):
-    baseline = round(pivot * CELL)
-    return [frame, *(
-        frame.transform(frame.size, Image.Transform.AFFINE, (1, 0, 0, 0, scale, baseline * (1 - scale)),
-                        Image.Resampling.BICUBIC)
-        for scale in (1.006, .994, .988, .996)
-    )]
-
-
-def runner_sequences(poses, pivot):
-    run = poses[:12]
-    idle, lift, apex, touch = poses[12:16]
-    rise, tuck, extend, descend = poses[20:24]
-    soft, compressed, recover = poses[28:31]
-    return {
-        'idle': breathing(idle, pivot),
-        'walk': inbetweens(poses[16:20]),
-        'run': run,
-        'takeoff': [lift, rise, tuck],
-        'jump': [tuck, apex, aligned_tween(apex, extend, .32), extend],
-        'fall': [extend, aligned_tween(extend, descend, .55), descend],
-        'land': [touch, compressed, recover, idle],
-        'slide': inbetweens(poses[24:28]),
-        'crouch': [soft],
-    }
-
-
 def build(slug):
     character = read_atlas(slug)
-    reference = character if slug == 'helia' else read_atlas('arsal')
-    pivot = reference['pivot']
+    pivot = character['pivot']
     directory = CHARACTERS / slug
     source = directory / 'source-v15'
-    if slug in ('darya', 'helia'):
-        layout = json.loads((source / 'layout.json').read_text(encoding='utf-8'))
-        sampling = cv2.INTER_LINEAR if slug == 'helia' else cv2.INTER_NEAREST
-        sequences = authored_runner_sequences(source, layout, sampling=sampling)
-    else:
-        sequences = runner_sequences(load_poses(source / 'runner-poses.webp'), pivot['y'])
-    timing = helia_runner_timing(layout) if slug == 'helia' else reference['sideViewAnimations']
-    if slug != 'darya':
-        for state, sequence in sequences.items():
-            clip = timing[state]
-            count = clip['frameCount'] if 'frameCount' in clip else len(clip['frames'])
-            if len(sequence) != count:
-                raise ValueError(f'{slug}/{state}: pose count differs from the runner timing contract')
+    layout = json.loads((source / 'layout.json').read_text(encoding='utf-8'))
+    sampling = cv2.INTER_LINEAR
+    sequences = authored_runner_sequences(source, layout, sampling=sampling)
+    timing = helia_runner_timing(layout)
+    for state, sequence in sequences.items():
+        clip = timing[state]
+        count = clip['frameCount'] if 'frameCount' in clip else len(clip['frames'])
+        if len(sequence) != count:
+            raise ValueError(f'{slug}/{state}: pose count differs from the runner timing contract')
     cells, clips = pack_runner_sequences(sequences, timing)
-    if slug == 'darya':
-        retime_darya_runner(clips, layout)
-        for state, clip in clips.items():
-            source = clip.get('sharedFrameSource')
-            if source in clips:
-                clips[state] = {**clips[source], 'sharedFrameSource': source}
 
     columns = math.ceil(math.sqrt(len(cells)))
     rows = math.ceil(len(cells) / columns)
@@ -121,7 +61,7 @@ def build(slug):
             'license': character['meta']['license'],
         },
         'pivot': pivot, 'display': character['display'], 'render': character['render'],
-        'motion': reference['motion'], 'movement': character['movement'],
+        'motion': character['motion'], 'movement': character['movement'],
         'frames': frames, 'animations': clips,
     }
     (output / 'atlas.json').write_text(json.dumps(atlas, ensure_ascii=False, separators=(',', ':')) + '\n',

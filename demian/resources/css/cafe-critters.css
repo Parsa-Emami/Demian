@@ -245,14 +245,14 @@
     font-size: .72rem;
 }
 
-.critters-note--pishi {
+.critters-note--rabbit {
     display: flex;
     align-items: center;
     gap: 9px;
     background: #e1e6c6;
 }
 
-.critters-pishi {
+.critters-rabbit {
     width: 36px;
     height: 46px;
     flex: 0 0 auto;

@@ -84,7 +84,7 @@ final class Phase6Step31PrizeJourneyTest extends TestCase
                 'request_id' => (string) Str::uuid(),
                 'game_id' => 'dino-run',
                 'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'],
-                'character_slug' => 'darya', 'track_width' => $fixture['width'],
+                'character_slug' => 'helia', 'track_width' => $fixture['width'],
             ])->assertCreated()->json();
         DB::table('arcade_runs')->where('id', $run['run_id'])->update([
             'seed' => $fixture['seed'],

@@ -62,7 +62,7 @@ export default class BossArenaGame extends BaseGame {
     }
 
     async loadAvatar(slug, visuals = this.context.services.characterVisuals) {
-        const floor = (hasClassicSubject(slug) || slug === 'mojtaba') ? 'runtime' : 'lite';
+        const floor = hasClassicSubject(slug) ? 'runtime' : 'lite';
         const detail = hasClassicSubject(slug) && visuals.openingVariant?.(slug) === 'detail';
         const { image, atlas } = await visuals.loadPack(slug, detail ? 'detail' : floor);
         const arena = followsClassicMotion(atlas) && atlas.arenaAnimations;

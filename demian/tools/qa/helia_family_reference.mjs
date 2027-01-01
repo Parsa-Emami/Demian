@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { samplePose } from '../cast/poses.mjs';
-import { buildMotion } from '../cast/timeline.mjs';
+import { samplePose } from './helia_poses.mjs';
+import { buildMotion } from './helia_timeline.mjs';
 import { roofPose } from '../../resources/js/game/games/roofline/RoofPose.js';
 import { ascent } from '../../tests/js/fixtures/lantern-replay.mjs';
 import { resolve } from 'node:path';

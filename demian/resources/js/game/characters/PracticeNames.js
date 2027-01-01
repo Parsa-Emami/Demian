@@ -1,1 +1,1 @@
-export { label, leadName } from './FeaturedLook.js';
+export const leadName = 'هلیا';

@@ -8,6 +8,7 @@ import {
     PRODUCTION_CHARACTER_SLUGS,
     LEGACY_CHARACTER_SLUGS,
     ALL_MANIFEST_SLUGS,
+    characterRosterSlugs,
     DEFAULT_ACTIVE_SLUG,
     characterManifestEntry,
     characterProductionStatus,
@@ -27,10 +28,10 @@ function readJson(relativePath) {
 }
 
 test('all installed reference-driven characters are production-ready', () => {
-    assert.deepEqual(PRODUCTION_CHARACTER_SLUGS, ['darya', 'tiam', 'helia', 'setayesh', 'uzudi', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'amirreza', 'hanna', 'ainaz', 'arsal', 'sadro', 'mojtaba', 'mobina', 'negar', 'dandelox', 'iman', 'amin', 'hossein', 'yalda', 'mori']);
-    assert.equal(DEFAULT_ACTIVE_SLUG, 'darya');
-    assert.equal(isProductionReady('darya'), true);
-    assert.equal(characterProductionStatus('darya'), PRODUCTION_STATUS.GOLD_STANDARD);
+    assert.deepEqual(PRODUCTION_CHARACTER_SLUGS, ['helia']);
+    assert.equal(DEFAULT_ACTIVE_SLUG, 'helia');
+    assert.equal(isProductionReady('helia'), true);
+    assert.equal(characterProductionStatus('helia'), PRODUCTION_STATUS.GOLD_STANDARD);
 });
 
 test('every other builtin slug is legacy_pending_reference_rebuild and excluded from production', () => {
@@ -39,7 +40,7 @@ test('every other builtin slug is legacy_pending_reference_rebuild and excluded 
         assert.equal(characterProductionStatus(slug), PRODUCTION_STATUS.LEGACY_PENDING);
     }
     assert.deepEqual(LEGACY_CHARACTER_SLUGS, []);
-    assert.equal(LEGACY_CHARACTER_SLUGS.includes('darya'), false);
+    assert.equal(LEGACY_CHARACTER_SLUGS.includes('helia'), false);
 });
 
 test('the manifest registry roster and the legacy BUILTIN_CHARACTER_SLUGS contract cover the same installed characters', () => {
@@ -57,23 +58,23 @@ test('an unknown slug defaults defensively to legacy_pending_reference_rebuild, 
 test('loadRosterManifest() falls back to the embedded snapshot when fetch is unavailable/fails', async (t) => {
     t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('Simulated offline request'); });
     const manifest = await loadRosterManifest('https://demian.test/');
-    assert.equal(manifest.productionCharacter ?? manifest.production_character, 'darya');
+    assert.equal(manifest.productionCharacter ?? manifest.production_character, 'helia');
     assert.ok(Array.isArray(manifest.characters));
     assert.equal(manifest.characters.length, PRODUCTION_CHARACTER_SLUGS.length);
 });
 
 test('AtlasRegistry stores and retrieves atlases per character+variant independently', () => {
     const registry = new AtlasRegistry();
-    assert.equal(registry.hasAtlas('darya', 'mobile'), false);
+    assert.equal(registry.hasAtlas('helia', 'mobile'), false);
 
-    registry.registerAtlas('darya', 'mobile', { meta: { key: 'darya-mobile' } });
-    registry.registerAtlas('darya', 'desktop', { meta: { key: 'darya-desktop' } });
+    registry.registerAtlas('helia', 'mobile', { meta: { key: 'helia-mobile' } });
+    registry.registerAtlas('helia', 'desktop', { meta: { key: 'helia-desktop' } });
 
-    assert.equal(registry.hasAtlas('darya', 'mobile'), true);
-    assert.equal(registry.getAtlas('darya', 'mobile').meta.key, 'darya-mobile');
-    assert.equal(registry.getAtlas('darya', 'desktop').meta.key, 'darya-desktop');
-    assert.equal(registry.getAtlas('darya', 'compact'), undefined);
-    assert.deepEqual(registry.characterKeys(), ['darya']);
+    assert.equal(registry.hasAtlas('helia', 'mobile'), true);
+    assert.equal(registry.getAtlas('helia', 'mobile').meta.key, 'helia-mobile');
+    assert.equal(registry.getAtlas('helia', 'desktop').meta.key, 'helia-desktop');
+    assert.equal(registry.getAtlas('helia', 'compact'), undefined);
+    assert.deepEqual(registry.characterKeys(), ['helia']);
 });
 
 test('AtlasRegistry keeps the legacy flat register()/get() API working unchanged', () => {
@@ -99,29 +100,29 @@ function makeMockFetch(routes) {
 
 test('TextureAtlasLoader loads a manifest, then an atlas variant declared inside it', async () => {
     const registry = new AtlasRegistry();
-    const manifestUrl = 'http://example.test/assets/characters/darya/manifests/character_manifest_v4.json';
-    const atlasUrl = 'http://example.test/assets/characters/darya/darya-atlas-v12-mobile.json';
+    const manifestUrl = 'http://example.test/assets/characters/helia/manifests/character_manifest_v4-v16.json';
+    const atlasUrl = 'http://example.test/assets/characters/helia/helia-atlas-v16-mobile.json';
 
     const fetchImpl = makeMockFetch({
         [manifestUrl]: {
-            character_key: 'darya',
+            character_key: 'helia',
             runtime: {
                 atlas_targets: {
-                    mobile: { atlas: '../darya-atlas-v12-mobile.json', image: '../darya-spritesheet-v12-mobile.png' },
+                    mobile: { atlas: '../helia-atlas-v16-mobile.json', image: '../helia-spritesheet-v16-mobile.png' },
                 },
             },
         },
-        [atlasUrl]: { meta: { key: 'darya-atlas-v12-mobile' } },
+        [atlasUrl]: { meta: { key: 'helia-atlas-v16-mobile' } },
     });
 
     const loader = new TextureAtlasLoader(registry, { baseUrl: 'http://example.test/', fetchImpl });
 
-    const manifest = await loader.loadManifest('darya');
-    assert.equal(manifest.character_key, 'darya');
+    const manifest = await loader.loadManifest('helia');
+    assert.equal(manifest.character_key, 'helia');
 
-    const atlas = await loader.loadAtlasVariant('darya', 'mobile');
-    assert.equal(atlas.meta.key, 'darya-atlas-v12-mobile');
-    assert.equal(registry.hasAtlas('darya', 'mobile'), true);
+    const atlas = await loader.loadAtlasVariant('helia', 'mobile');
+    assert.equal(atlas.meta.key, 'helia-atlas-v16-mobile');
+    assert.equal(registry.hasAtlas('helia', 'mobile'), true);
 
     // Second call must be served from the registry cache, not fetched again.
     let fetchCount = 0;
@@ -130,17 +131,17 @@ test('TextureAtlasLoader loads a manifest, then an atlas variant declared inside
         return fetchImpl(...args);
     };
     const loader2 = new TextureAtlasLoader(registry, { baseUrl: 'http://example.test/', fetchImpl: countingFetch });
-    await loader2.loadAtlasVariant('darya', 'mobile');
+    await loader2.loadAtlasVariant('helia', 'mobile');
     assert.equal(fetchCount, 0, 'already-registered atlas must not trigger a new fetch');
 });
 
 test('TextureAtlasLoader resolves relative "../" atlas/image paths against the manifest directory, not the site root', async () => {
     const registry = new AtlasRegistry();
     registry.registerManifest({
-        character_key: 'darya',
+        character_key: 'helia',
         runtime: {
             atlas_targets: {
-                mobile: { atlas: '../darya-atlas-v12-mobile.json', image: '../darya-spritesheet-v12-mobile.png' },
+                mobile: { atlas: '../helia-atlas-v16-mobile.json', image: '../helia-spritesheet-v16-mobile.png' },
             },
         },
     });
@@ -149,8 +150,8 @@ test('TextureAtlasLoader resolves relative "../" atlas/image paths against the m
         fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({}) }),
     });
     assert.equal(
-        loader.imageUrlFor('darya', 'mobile'),
-        'http://example.test/assets/characters/darya/darya-spritesheet-v12-mobile.png'
+        loader.imageUrlFor('helia', 'mobile'),
+        'http://example.test/assets/characters/helia/helia-spritesheet-v16-mobile.png'
     );
 });
 
@@ -163,7 +164,7 @@ test('TextureAtlasLoader resolves shipped runtime and lite variants for every bu
 
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         for (const variant of ['runtime', 'lite']) {
-            const image = `${slug}-spritesheet-v${characterPackVersion(slug)}-${variant}.${slug === 'negar' ? 'webp' : 'png'}`;
+            const image = `${slug}-spritesheet-v${characterPackVersion(slug)}-${variant}.png`;
             const atlas = await loader.loadAtlasVariant(slug, variant);
             assert.equal(atlas?.meta?.image, image, `${slug}/${variant} atlas`);
             assert.equal(
@@ -187,21 +188,21 @@ test('TextureAtlasLoader.loadManifest returns null (never throws) on a 404', asy
 
 test('shipped character-manifest-v4.json matches the embedded registry snapshot', () => {
     const doc = readJson('public/assets/characters/character-manifest-v4.json');
-    assert.equal(doc.production_character, 'darya');
+    assert.equal(doc.production_character, 'helia');
     const slugs = doc.characters.map((c) => c.slug).sort();
-    assert.deepEqual(slugs, [...ALL_MANIFEST_SLUGS].sort());
-    const darya = doc.characters.find((c) => c.slug === 'darya');
-    assert.equal(darya.production_status, 'gold_standard_production');
-    assert.equal(darya.is_default_active, true);
+    assert.deepEqual(slugs, [...characterRosterSlugs(true)].sort());
+    const helia = doc.characters.find((c) => c.slug === 'helia');
+    assert.equal(helia.production_status, 'gold_standard_production');
+    assert.equal(helia.is_default_active, true);
 });
 
-test("shipped darya animation manifest's frame counts match the real v14 mobile atlas", () => {
-    const animAtlas = readJson('public/assets/characters/darya/darya-atlas-v14-mobile.json');
-    const animManifest = readJson('public/assets/characters/darya/manifests/darya_animation_manifest.json');
+test("shipped helia animation manifest's frame counts match the real v16 mobile atlas", () => {
+    const animAtlas = readJson('public/assets/characters/helia/helia-atlas-v16-mobile.json');
+    const animManifest = readJson('public/assets/characters/helia/manifests/helia_animation_manifest_v16.json');
 
     for (const [name, animation] of Object.entries(animAtlas.animations)) {
         const declared = animManifest.states[name];
-        assert.ok(declared, `animation "${name}" from the shipped atlas is missing from darya_animation_manifest.json`);
+        assert.ok(declared, `animation "${name}" from the shipped atlas is missing from helia_animation_manifest_v16.json`);
 
         const directional = Boolean(animation.framesByDirection);
         let frameCount;
@@ -218,10 +219,10 @@ test("shipped darya animation manifest's frame counts match the real v14 mobile 
     }
 });
 
-test('darya character_manifest_v4.json lists every state in the active V15 animation manifest', () => {
-    const characterManifest = readJson('public/assets/characters/darya/manifests/character_manifest_v4.json');
-    const animationManifest = readJson('public/assets/characters/darya/manifests/' + characterManifest.runtime.animation_manifest);
-    assert.equal(animationManifest.pack_version, 15);
+test('helia character_manifest_v4-v16.json lists every state in the active V16 animation manifest', () => {
+    const characterManifest = readJson('public/assets/characters/helia/manifests/character_manifest_v4-v16.json');
+    const animationManifest = readJson('public/assets/characters/helia/manifests/' + characterManifest.runtime.animation_manifest);
+    assert.equal(animationManifest.pack_version, 16);
     const declaredStates = Object.keys(animationManifest.states).sort();
     const listedAnimations = [...characterManifest.animations].sort();
     assert.deepEqual(listedAnimations, declaredStates);
@@ -230,15 +231,15 @@ test('darya character_manifest_v4.json lists every state in the active V15 anima
 test('CharacterSystem.registerFromManifest() builds a spawnable definition from a Character Manifest V4 document', () => {
     const system = new CharacterSystem();
     const manifest = {
-        character_key: 'darya',
+        character_key: 'helia',
         runtime: {
             atlas_targets: {
-                mobile: { atlas: '../darya-atlas-v12-mobile.json', image: '../darya-spritesheet-v12-mobile.png' },
+                mobile: { atlas: '../helia-atlas-v16-mobile.json', image: '../helia-spritesheet-v16-mobile.png' },
             },
         },
     };
     const animationManifest = {
-        character_key: 'darya',
+        character_key: 'helia',
         states: {
             idle: { frames: 16, fps: 10, loop: true },
             win: { frames: 16, fps: 17, loop: false },
@@ -249,19 +250,19 @@ test('CharacterSystem.registerFromManifest() builds a spawnable definition from 
 
     let spawnedTexture = null;
     const scene = { add: { sprite: (x, y, texture) => { spawnedTexture = texture; return { x, y, texture }; } } };
-    const sprite = system.spawn(scene, 'darya', 5, 7);
+    const sprite = system.spawn(scene, 'helia', 5, 7);
 
-    assert.equal(spawnedTexture, '../darya-spritesheet-v12-mobile.png');
+    assert.equal(spawnedTexture, '../helia-spritesheet-v16-mobile.png');
     assert.equal(sprite.x, 5);
     assert.equal(system.count, 1);
-    assert.equal(system.animationRegistry.has('darya:idle'), true);
-    assert.equal(system.animationRegistry.get('darya:win').repeat, 0);
-    assert.equal(system.animationRegistry.get('darya:idle').repeat, -1);
+    assert.equal(system.animationRegistry.has('helia:idle'), true);
+    assert.equal(system.animationRegistry.get('helia:win').repeat, 0);
+    assert.equal(system.animationRegistry.get('helia:idle').repeat, -1);
 });
 
 test('CharacterSystem.registerFromManifest() rejects a manifest missing the requested atlas variant', () => {
     const system = new CharacterSystem();
-    assert.throws(() => system.registerFromManifest({ character_key: 'darya', runtime: { atlas_targets: {} } }));
+    assert.throws(() => system.registerFromManifest({ character_key: 'helia', runtime: { atlas_targets: {} } }));
 });
 
 test('CharacterSystem.register()/spawn() (the original API PhaserGameCore depends on) is unaffected by the new manifest bridge', () => {
@@ -291,9 +292,9 @@ test('CharacterRepository.listRankedByProductionStatus() annotates and sorts DB 
         ok: true,
         json: async () => ({
             data: [
-                { id: 1, slug: 'setayesh', name: 'SETAYESH', is_active: false },
-                { id: 2, slug: 'darya', name: 'DARYA', is_active: true },
-                { id: 3, slug: 'uzudi', name: 'UZUDI', is_active: false },
+                { id: 1, slug: 'expired', name: 'Expired', is_builtin: true, is_active: false },
+                { id: 2, slug: 'helia', name: 'HELIA', is_active: true },
+                { id: 3, slug: 'upload', name: 'Upload', is_builtin: false, is_active: false },
             ],
         }),
     });
@@ -302,11 +303,10 @@ test('CharacterRepository.listRankedByProductionStatus() annotates and sorts DB 
     const repo = new CharacterRepository({ baseUrl: 'http://example.test/characters' });
     const ranked = await repo.listRankedByProductionStatus();
 
-    assert.ok(ranked.some((entry) => entry.slug === 'darya'));
+    assert.ok(ranked.some((entry) => entry.slug === 'helia'));
     assert.equal(ranked[0].is_production_ready, true);
     assert.equal(ranked[0].production_status, 'gold_standard_production');
-    assert.equal(ranked[1].is_production_ready, true);
-    assert.equal(ranked[2].is_production_ready, true);
+    assert.equal(ranked.length, 1);
 
     assert.deepEqual(CharacterRepository.productionSlugs(), [...PRODUCTION_CHARACTER_SLUGS]);
     assert.deepEqual(CharacterRepository.legacySlugs(), []);

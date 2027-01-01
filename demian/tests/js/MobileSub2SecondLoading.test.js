@@ -31,10 +31,10 @@ test('Mobile speed: optional avatar requests are flagged as cancellable backgrou
         };
     };
     try {
-        const avatar = await service.createCanvasAvatar('setayesh',
+        const avatar = await service.createCanvasAvatar('helia',
             { variant: 'lite', background: true });
-        assert.equal(avatar.slug, 'setayesh');
-        assert.deepEqual(seen, [{ slug: 'setayesh', variant: 'lite',
+        assert.equal(avatar.slug, 'helia');
+        assert.deepEqual(seen, [{ slug: 'helia', variant: 'lite',
             options: { background: true } }]);
     } finally { service.dispose(); }
 });
@@ -51,7 +51,7 @@ test('Helia upgrade is limited to the player in Helia public previews', () => {
                 ? { content } : null;
             assert.equal(service.runtimeVariant({ player: true, slug: 'helia' }), 'runtime');
             assert.equal(service.runtimeVariant({ player: false, slug: 'helia' }), 'lite');
-            assert.equal(service.runtimeVariant({ player: true, slug: 'darya' }), 'lite');
+            assert.equal(service.runtimeVariant({ player: true, slug: 'hannaneh' }), 'lite');
         }
     } finally {
         globalThis.document = savedDocument;
@@ -98,11 +98,11 @@ test('Mobile speed: Café Rush loads only the scoring player and never requests 
     assert.doesNotMatch(preload, /Promise\.all/);
     assert.match(preload, /this\.avatars = \{ player \}/);
     assert.equal(code.match(/createCanvasAvatar\(/g).length, 1);
-    assert.doesNotMatch(code, /hydrateStaff|setayesh|uzudi/);
+    assert.doesNotMatch(code, /hydrateStaff/);
     assert.match(code, /this\.disposed = true/);
     const renderer = readFileSync(new URL('../../resources/js/game/games/cafe-rush/CafeRushRenderer.js', import.meta.url), 'utf8');
     assert.match(renderer, /drawSpriteCharacter\(ctx, camera, avatars\.player/);
-    assert.doesNotMatch(renderer, /RUSH_GUESTS|setayesh|uzudi/);
+    assert.doesNotMatch(renderer, /RUSH_GUESTS/);
 });
 
 test('Mobile speed: returning to menu cancels optional downloads without resetting the ranked result', () => {

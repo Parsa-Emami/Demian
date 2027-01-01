@@ -19,7 +19,7 @@ function runAssetPairTest(image, revision = 'a'.repeat(64)) {
     return {
         loaded, service,
         async go() {
-            try { return await service.loadPair('darya', 'runtime'); }
+            try { return await service.loadPair('helia', 'runtime'); }
             finally { globalThis.fetch = originalFetch; service.dispose(); }
         },
     };
@@ -28,38 +28,38 @@ function runAssetPairTest(image, revision = 'a'.repeat(64)) {
 test('Step 18: release policy accepts only declared runtime/detail WebP alongside original source PNG', () => {
     for (const variant of ['lite', 'runtime', 'detail']) {
         for (const ext of ['png', 'webp']) {
-            assert.equal(assetDecision('characters/darya/darya-spritesheet-v15-' + variant + '.' + ext).keep, true);
+            assert.equal(assetDecision('characters/helia/helia-spritesheet-v16-' + variant + '.' + ext).keep, true);
         }
     }
-    assert.equal(assetDecision('characters/darya/darya-spritesheet-v15-lite.webp').keep, true);
-    assert.equal(assetDecision('characters/darya/darya-spritesheet-v15-mobile.webp').keep, false);
-    assert.equal(assetDecision('characters/darya/darya-spritesheet-v15-desktop.webp').keep, false);
-    assert.equal(assetDecision('characters/darya/darya-spritesheet-v13-runtime.webp').keep, false);
-    assert.equal(assetDecision('characters/darya/source-v14/master.png').keep, false);
-    assert.equal(assetDecision('characters/darya/darya-atlas-v15-runtime.webp').keep, false);
+    assert.equal(assetDecision('characters/helia/helia-spritesheet-v16-lite.webp').keep, true);
+    assert.equal(assetDecision('characters/helia/helia-spritesheet-v16-mobile.webp').keep, false);
+    assert.equal(assetDecision('characters/helia/helia-spritesheet-v16-desktop.webp').keep, false);
+    assert.equal(assetDecision('characters/helia/helia-spritesheet-v13-runtime.webp').keep, false);
+    assert.equal(assetDecision('characters/helia/source-v14/master.png').keep, false);
+    assert.equal(assetDecision('characters/helia/helia-atlas-v16-runtime.webp').keep, false);
 });
 
 test('Step 18: runtime honors only pixel-exact atlas WebP sibling and retains revision cache key', async () => {
-    const h = runAssetPairTest('darya-spritesheet-v15-runtime.webp');
+    const h = runAssetPairTest('helia-spritesheet-v16-runtime.webp');
     const pack = await h.go();
-    assert.match(h.loaded[0], /darya-spritesheet-v15-runtime\.webp\?sprite_rev=a{64}$/i);
+    assert.match(h.loaded[0], /helia-spritesheet-v16-runtime\.webp\?sprite_rev=a{64}$/i);
     assert.equal(pack.variant, 'runtime');
-    assert.equal(pack.atlas.meta.image, 'darya-spritesheet-v15-runtime.webp');
+    assert.equal(pack.atlas.meta.image, 'helia-spritesheet-v16-runtime.webp');
 });
 
 test('Step 18: unoptimized PNG release and Laravel development continue to use original image', async () => {
-    const h = runAssetPairTest('darya-spritesheet-v15-runtime.png');
+    const h = runAssetPairTest('helia-spritesheet-v16-runtime.png');
     const pack = await h.go();
-    assert.match(h.loaded[0], /darya-spritesheet-v15-runtime\.png\?sprite_rev=a{64}$/i);
+    assert.match(h.loaded[0], /helia-spritesheet-v16-runtime\.png\?sprite_rev=a{64}$/i);
     assert.equal(pack.variant, 'runtime');
 });
 
 test('Step 18: atlas metadata cannot redirect sprite fetches or cross-link characters', async () => {
     for (const attack of [
-        '../negar/negar-spritesheet-v14-runtime.webp',
+        '../hannaneh/hannaneh-spritesheet-v16-runtime.webp',
         'https://other.example.com/tracking.webp',
-        'darya-spritesheet-v15-mobile.webp',
-        'darya-spritesheet-v15-runtime.svg',
+        'helia-spritesheet-v16-mobile.webp',
+        'helia-spritesheet-v16-runtime.svg',
     ]) {
         const h = runAssetPairTest(attack);
         await assert.rejects(h.go(), /Atlas sprite path mismatch/);
@@ -82,23 +82,23 @@ test('Step 18: Save-Data and 2G never fetch the high-resolution player variant f
             configurable: true, value: { onLine: true,
                 connection: { saveData: true, effectiveType: '4g' } },
         });
-        const saved = await service.loadPack('darya', 'detail');
+        const saved = await service.loadPack('helia', 'detail');
         assert.equal(saved.variant, 'lite');
         assert.deepEqual(loaded, ['lite']);
         Object.defineProperty(globalThis, 'navigator', {
             configurable: true, value: { onLine: true,
                 connection: { saveData: false, effectiveType: 'slow-2g' } },
         });
-        const slow = await service.loadPack('negar', 'detail');
-        assert.equal(slow.variant, 'runtime');
-        assert.deepEqual(loaded, ['lite', 'runtime']);
+        const slow = await service.loadPack('helia', 'detail');
+        assert.equal(slow.variant, 'lite');
+        assert.deepEqual(loaded, ['lite']);
         Object.defineProperty(globalThis, 'navigator', {
             configurable: true, value: { onLine: true,
                 connection: { saveData: false, effectiveType: '4g' } },
         });
-        const fast = await service.loadPack('hanna', 'detail');
+        const fast = await service.loadPack('helia', 'detail');
         assert.equal(fast.variant, 'detail');
-        assert.equal(loaded[2], 'detail');
+        assert.equal(loaded[1], 'detail');
     } finally {
         service.dispose();
         if (previous) Object.defineProperty(globalThis, 'navigator', previous);
@@ -116,7 +116,7 @@ test('Step 18: long-running character churn stays within strong-reference budget
         slug, variant, image: { naturalWidth: 1024, naturalHeight: 1024 },
         atlas: { meta: { size: { w: 1024, h: 1024 } } },
     });
-    const roster = ['darya', 'negar', 'hanna', 'tiam', 'arsal', 'amin'];
+    const roster = ['helia', 'hannaneh'];
     try {
         for (let i = 0; i < 180; i++) {
             service.setActiveSlug(roster[i % roster.length]);

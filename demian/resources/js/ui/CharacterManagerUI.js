@@ -1,11 +1,10 @@
-import { chooseLook, lobbyCards, lobbyEnabled } from './LobbyLooks.js';
-import { arsal, displayedLook } from '../game/characters/FeaturedLook.js';
-import { bindCastImage, classicArt, selectionPortrait } from './HeliaSelectionPortrait.js';
+import { syncLook } from './LobbyLooks.js';
+import { bindCastImage, selectionPortrait } from './HeliaSelectionPortrait.js';
 import { UI_LAYER, assignUiLayer } from '../game/ui/UiLayer.js';
 import CharacterPreviewRenderer from './CharacterPreviewRenderer.js';
 import {
-    BUILTIN_CHARACTER_SLUGS, DARYA_ART_REVISION, DARYA_SELECTION_PORTRAIT,
-    builtinCharacterPreviewUrl, isDaryaArtPreview, resolveCharacterAssetUrl,
+    BUILTIN_CHARACTER_SLUGS,
+    builtinCharacterPreviewUrl, resolveCharacterAssetUrl,
 } from '../game/characters/CharacterVisualContract.js';
 import { characterManifestEntry } from '../game/characters/manifests/CharacterManifestRegistry.js';
 
@@ -27,12 +26,6 @@ export default class CharacterManagerUI {
         this.previewRows = new WeakMap();
 
         this.listElement = root.querySelector('[data-character-list]');
-        this.form = root.querySelector('[data-character-form]');
-        this.dropZone = root.querySelector('[data-drop-zone]');
-        this.preview = root.querySelector('[data-sheet-preview]');
-        this.submitButton = root.querySelector('[data-character-submit]');
-        this.formError = root.querySelector('[data-form-error]');
-
         this.stateLabels = [...document.querySelectorAll('[data-state-label]')];
         this.speedLabels = [...document.querySelectorAll('[data-speed-label]')];
         this.positionLabels = [...document.querySelectorAll('[data-position-label]')];
@@ -41,7 +34,6 @@ export default class CharacterManagerUI {
         this.npcLabels = [...document.querySelectorAll('[data-npc-label]')];
         this.selectedAnnouncement = root.querySelector('[data-character-selection-live]');
         this.rosterCount = root.querySelector('[data-roster-count]');
-        this.lobbyLooks = lobbyEnabled();
         this.selectionHero = root.querySelector('[data-selection-hero]');
         this.orbit = root.querySelector('[data-helia-orbit]');
         this.orbitSerial = 0;
@@ -65,8 +57,7 @@ export default class CharacterManagerUI {
             try {
                 const { showClassicCharacter } = await import('./ClassicCharacterViewer.js');
                 if (serial === this.orbitSerial && this.orbit.open) {
-                    const rig = this.orbitSlug === arsal.slug ? 'helia' : this.orbitSlug;
-                    await showClassicCharacter(this.orbit, visuals, settings, rig, this.selectionName.textContent);
+                    await showClassicCharacter(this.orbit, visuals, settings, this.orbitSlug, this.selectionName.textContent);
                 }
             } catch {
                 if (serial === this.orbitSerial) this.orbit.close();
@@ -90,8 +81,6 @@ export default class CharacterManagerUI {
 
     boot() {
         this.root.addEventListener('sidebar:changed', this.onSidebarChanged);
-        this.bindForm();
-        this.bindDropZone();
 
         this.eventBus.on('characters:changed', (characters) => {
             this.renderList(characters);
@@ -169,8 +158,6 @@ export default class CharacterManagerUI {
     renderList(characters) {
         if (!this.listElement) return;
 
-        // A ranked game launch must never trigger 12 unnecessary preview
-        // downloads in parallel. Only observed cards enter the image queue.
         this.previewObserver?.disconnect();
         this.previewRows = new WeakMap();
         this.previewObserver = typeof IntersectionObserver === 'function'
@@ -186,15 +173,13 @@ export default class CharacterManagerUI {
             }, { root: this.listElement, rootMargin: '0px 120px', threshold: 0 })
             : null;
 
-        if (this.lobbyLooks) characters = lobbyCards(characters);
+        characters = characters.filter(({ slug }) => BUILTIN_CHARACTER_SLUGS.includes(slug));
         if (this.rosterCount) this.rosterCount.textContent = characters.length.toLocaleString('fa-IR');
         const focused = this.listElement.contains(document.activeElement)
             ? document.activeElement?.closest('[data-character-card]')?.dataset.characterCard : null;
         this.listElement.innerHTML = '';
 
         characters.forEach((character) => {
-            const metaLine = '';
-            const badgeLine = '';
             const card = document.createElement('article');
             card.className = [
                 'character-card',
@@ -205,104 +190,24 @@ export default class CharacterManagerUI {
             card.setAttribute('aria-label', `${character.name}${character.is_active ? '، کاراکتر فعال' : ''}`);
             card.dir = 'rtl';
 
-            card.innerHTML = `
-                <div class="character-card__preview">
-                    <canvas
-                        class="character-card__preview-canvas"
-                        width="128"
-                        height="128"
-                        data-character-preview
-                        aria-label="${this.escape(character.name)}"
-                    ></canvas>
-                </div>
-
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <h3 class="truncate text-sm font-black text-white">
-                                ${this.escape(character.name)}
-                            </h3>
-                            <p class="mt-1 truncate font-mono text-[11px] text-zinc-500">
-                                ${this.escape(character.slug)}
-                            </p>
-                            ${metaLine}
-                        </div>
-
-                        ${
-                            character.is_active
-                                ? '<span class="arcade-badge">انتخاب‌شده</span>'
-                                : ''
-                        }
-                    </div>
-
-                    ${badgeLine}
-
-                    <div class="mt-3 flex flex-wrap gap-2">
-                        <button
-                            type="button"
-                            class="arcade-button arcade-button--small"
-                            data-select-character="${character.id}"
-                        >
-                            انتخاب
-                        </button>
-
-                        ${
-                            character.is_active
-                                ? ''
-                                : `
-                                    <button
-                                        type="button"
-                                        class="arcade-button arcade-button--small arcade-button--cyan"
-                                        data-activate-character="${character.id}"
-                                    >
-                                        فعال‌سازی
-                                    </button>
-                                `
-                        }
-
-                        ${
-                            character.is_builtin
-                                ? ''
-                                : `
-                                    <button
-                                        type="button"
-                                        class="arcade-button arcade-button--small arcade-button--danger"
-                                        data-delete-character="${character.id}"
-                                    >
-                                        حذف
-                                    </button>
-                                `
-                        }
-                    </div>
-                </div>
-            `;
-
-            const featured = this.lobbyLooks && character.slug === arsal.slug;
-            if (featured || BUILTIN_CHARACTER_SLUGS.includes(character.slug)) {
-                const name = String(character.name).split('/').at(-1).trim();
-                card.classList.add('character-card--portrait');
-                card.innerHTML = `<button type="button" data-select-character="${this.escape(String(character.id))}"
-                    aria-label="انتخاب ${this.escape(name)}" aria-pressed="${Boolean(character.is_active)}">
-                    <span class="character-card__preview"><canvas class="character-card__preview-canvas"
-                        width="144" height="144" data-character-preview aria-hidden="true"></canvas></span>
-                    <span class="character-card__name">${this.escape(name)}</span>
-                </button>`;
-            }
+            const name = String(character.name).split('/').at(-1).trim();
+            card.classList.add('character-card--portrait');
+            card.innerHTML = `<button type="button" data-select-character="${this.escape(String(character.id))}"
+                aria-label="انتخاب ${this.escape(name)}" aria-pressed="${Boolean(character.is_active)}">
+                <span class="character-card__preview"><canvas class="character-card__preview-canvas"
+                    width="144" height="144" data-character-preview aria-hidden="true"></canvas></span>
+                <span class="character-card__name">${this.escape(name)}</span>
+            </button>`;
 
             this.listElement.appendChild(card);
             if (focused === card.dataset.characterCard) card.querySelector('button')?.focus({ preventScroll: true });
             const previewCanvas = card.querySelector('[data-character-preview]');
             if (previewCanvas) {
-                const selectionPortrait = featured ? classicArt(arsal.slug).portrait
-                    : character.slug === 'darya' && isDaryaArtPreview()
-                    ? `${DARYA_SELECTION_PORTRAIT}?art_rev=${DARYA_ART_REVISION}`
-                    : characterManifestEntry(character.slug)?.selectionPortrait;
+                const selectionPortrait = characterManifestEntry(character.slug)?.selectionPortrait;
                 const previewUrl = selectionPortrait
                     ? resolveCharacterAssetUrl(selectionPortrait)
                     : builtinCharacterPreviewUrl(character.slug);
-                const record = featured || BUILTIN_CHARACTER_SLUGS.includes(character.slug)
-                    ? { ...character, preview_url: previewUrl, portrait: true, portraitFramed: Boolean(selectionPortrait) }
-                    : character;
+                const record = { ...character, preview_url: previewUrl, portrait: true, portraitFramed: Boolean(selectionPortrait) };
                 this.previewRows.set(previewCanvas, record);
             }
         });
@@ -315,184 +220,11 @@ export default class CharacterManagerUI {
                     await this.guard(async () => {
                         const manager = this.getManager();
                         const id = button.dataset.selectCharacter;
-                        const record = manager?.characters.find(row => String(row.id) === id);
-                        if (this.lobbyLooks && (record?.is_builtin || id === arsal.id)) {
-                            const slug = id === arsal.id ? arsal.slug : record.slug;
-                            await chooseLook(slug, rig => {
-                                const target = manager.characters.find(row => row.slug === rig);
-                                return target && manager === this.getManager() ? manager.select(target.id) : false;
-                            });
-                            this.renderList(manager.characters);
-                            this.renderActiveCharacter(manager.activeRecord);
-                        } else {
-                            await manager?.select(id);
-                        }
+                        await manager?.select(id);
                         this.root.dispatchEvent(new CustomEvent('character-ui:activated', { bubbles: true }));
                     });
-
                 });
             });
-
-        this.listElement
-            .querySelectorAll('[data-activate-character]')
-            .forEach((button) => {
-                button.addEventListener('click', async () => {
-                    await this.guard(() =>
-                        this.getManager()?.activate(button.dataset.activateCharacter)
-                    );
-                    this.root.dispatchEvent(new CustomEvent('character-ui:activated', {
-                        bubbles: true,
-                        detail: { characterId: button.dataset.activateCharacter },
-                    }));
-                });
-            });
-
-        this.listElement
-            .querySelectorAll('[data-delete-character]')
-            .forEach((button) => {
-                button.addEventListener('click', async () => {
-                    const accepted = window.confirm(
-                        'این کاراکتر و فایل‌هایش حذف شوند؟'
-                    );
-
-                    if (!accepted) {
-                        return;
-                    }
-
-                    await this.guard(() =>
-                        this.getManager()?.remove(button.dataset.deleteCharacter)
-                    );
-                });
-            });
-    }
-
-    renderCharacterMetaLine(character) {
-        const roleTitle = character?.settings?.role_title;
-        const tagline = character?.settings?.tagline;
-        const chunks = [roleTitle, tagline]
-            .filter(Boolean)
-            .map((value) => this.escape(String(value)));
-
-        if (!chunks.length) {
-            return '';
-        }
-
-        return `
-            <p class="mt-1 leading-4 text-[11px] text-amber-300/90">
-                ${chunks.join(' · ')}
-            </p>
-        `;
-    }
-
-    renderCharacterStatBadges(character) {
-        const badges = [];
-        const speed = character?.settings?.speed_rating;
-        const power = character?.settings?.power_rating;
-
-        if (speed) {
-            badges.push(`<span class="arcade-badge arcade-badge--subtle">SPD ${this.escape(String(speed))}</span>`);
-        }
-
-        if (power) {
-            badges.push(`<span class="arcade-badge arcade-badge--subtle arcade-badge--gold">PWR ${this.escape(String(power))}</span>`);
-        }
-
-        if (!badges.length) {
-            return '';
-        }
-
-        return `
-            <div class="mt-3 flex flex-wrap gap-2">
-                ${badges.join('')}
-            </div>
-        `;
-    }
-
-
-    bindForm() {
-        this.form?.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            this.clearFormError();
-
-            const formData = new FormData(this.form);
-            const name = String(formData.get('name') ?? '').trim();
-            const slugField = this.form.querySelector('[name="slug"]');
-
-            if (slugField && !String(slugField.value).trim()) {
-                slugField.value = this.slugify(name);
-                formData.set('slug', slugField.value);
-            }
-
-            this.setSubmitting(true);
-
-            try {
-                const manager = this.getManager();
-                if (!manager) {
-                    throw new Error('مدیریت کاراکتر در این بازی در دسترس نیست.');
-                }
-                const character = await manager.create(formData);
-                this.form.reset();
-                this.preview?.removeAttribute('src');
-                this.showToast(`${character.name} ساخته شد.`);
-            } catch (error) {
-                this.showFormError(error);
-            } finally {
-                this.setSubmitting(false);
-            }
-        });
-    }
-
-    bindDropZone() {
-        const input = this.form?.querySelector('[name="sprite_sheet"]');
-
-        if (!this.dropZone || !input) {
-            return;
-        }
-
-        ['dragenter', 'dragover'].forEach((eventName) => {
-            this.dropZone.addEventListener(eventName, (event) => {
-                event.preventDefault();
-                this.dropZone.classList.add('is-dragging');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach((eventName) => {
-            this.dropZone.addEventListener(eventName, (event) => {
-                event.preventDefault();
-                this.dropZone.classList.remove('is-dragging');
-            });
-        });
-
-        this.dropZone.addEventListener('drop', (event) => {
-            const file = event.dataTransfer?.files?.[0];
-
-            if (!file) {
-                return;
-            }
-
-            const transfer = new DataTransfer();
-            transfer.items.add(file);
-            input.files = transfer.files;
-            this.previewFile(file);
-        });
-
-        input.addEventListener('change', () => {
-            const file = input.files?.[0];
-
-            if (file) {
-                this.previewFile(file);
-            }
-        });
-    }
-
-    previewFile(file) {
-        if (!this.preview) {
-            return;
-        }
-
-        const url = URL.createObjectURL(file);
-        this.preview.src = url;
-        this.preview.onload = () => URL.revokeObjectURL(url);
     }
 
     renderHud(frame = {}) {
@@ -514,7 +246,8 @@ export default class CharacterManagerUI {
             return;
         }
 
-        if (this.lobbyLooks && displayedLook(record.slug) === arsal.slug) record = arsal;
+        if (!BUILTIN_CHARACTER_SLUGS.includes(record.slug)) return;
+        syncLook(record.slug);
         for (const card of this.listElement?.querySelectorAll('.character-card--portrait') ?? []) {
             const selected = card.dataset.characterCard === String(record.id);
             card.classList.toggle('is-active', selected);
@@ -532,51 +265,34 @@ export default class CharacterManagerUI {
         const avatar = lobby?.querySelector('[data-lobby-active-avatar]');
         const lobbyName = lobby?.querySelector('[data-lobby-active-name]');
         const slug = String(record.slug ?? '').trim().toLowerCase();
-        const featured = this.lobbyLooks && slug === arsal.slug;
-        const builtin = featured || BUILTIN_CHARACTER_SLUGS.includes(slug);
         this.displayedSlug = slug;
         const figure = lobby?.querySelector('[data-lobby-figure]');
+        const preview = builtinCharacterPreviewUrl(slug);
         if (figure) {
-            figure.hidden = !builtin;
-            if (builtin) {
-                bindCastImage(figure, slug, 'figure', featured ? null : builtinCharacterPreviewUrl(slug));
-            }
+            figure.hidden = false;
+            bindCastImage(figure, slug, 'figure', preview);
         }
-        const entry = builtin ? characterManifestEntry(slug) : null;
-        const portrait = featured ? classicArt(slug).portrait : slug === 'mojtaba' && entry?.selectionPortrait
-            ? resolveCharacterAssetUrl(entry.selectionPortrait) : null;
         if (this.selectionHero) {
-            this.selectionHero.hidden = !builtin;
-            if (this.pauseOrbit) this.pauseOrbit.hidden = !builtin;
-            if (this.orbit?.open && (!builtin || slug !== this.orbitSlug)) this.orbit.close();
-            if (builtin) {
-                this.selectionHero.dataset.selectedSlug = slug;
-                this.selectionName.textContent = localizedName;
-                this.selectionLatin.textContent = latinName === localizedName ? '' : latinName;
-                const hero = entry?.selectionHero;
-                const url = portrait ?? (hero ? resolveCharacterAssetUrl(hero) : builtinCharacterPreviewUrl(slug));
-                if (this.selectionArt.src !== url) this.selectionArt.src = url;
-            }
+            this.selectionHero.hidden = false;
+            if (this.pauseOrbit) this.pauseOrbit.hidden = false;
+            if (this.orbit?.open && slug !== this.orbitSlug) this.orbit.close();
+            this.selectionHero.dataset.selectedSlug = slug;
+            this.selectionName.textContent = localizedName;
+            this.selectionLatin.textContent = latinName === localizedName ? '' : latinName;
+            const hero = characterManifestEntry(slug)?.selectionHero;
+            const url = hero ? resolveCharacterAssetUrl(hero) : preview;
+            if (this.selectionArt.src !== url) this.selectionArt.src = url;
         }
-        if (lobbyName) {
-            lobbyName.textContent = builtin ? localizedName : 'شخصیتت را انتخاب کن';
-        }
-        if (avatar && builtin) {
-            const url = portrait ?? builtinCharacterPreviewUrl(slug);
-            if (avatar.src !== url) avatar.src = url;
+        if (lobbyName) lobbyName.textContent = localizedName;
+        if (avatar) {
+            if (avatar.src !== preview) avatar.src = preview;
             avatar.dataset.lobbyActiveSlug = slug;
-        } else if (avatar) {
-            const url = builtinCharacterPreviewUrl('helia');
-            if (avatar.src !== url) avatar.src = url;
-            delete avatar.dataset.lobbyActiveSlug;
         }
-        if (builtin && classicArt(slug)) {
-            selectionPortrait(slug).then(face => {
-                if (!face || this.displayedSlug !== slug) return;
-                if (this.selectionArt) this.selectionArt.src = face;
-                if (avatar) avatar.src = face;
-            });
-        }
+        selectionPortrait(slug).then(face => {
+            if (!face || this.displayedSlug !== slug) return;
+            if (this.selectionArt) this.selectionArt.src = face;
+            if (avatar) avatar.src = face;
+        });
         this.activeNameElements.forEach((element) => {
             element.textContent = fullName;
         });
@@ -595,38 +311,6 @@ export default class CharacterManagerUI {
         } catch (error) {
             this.showToast(error.message ?? 'عملیات ناموفق بود.', true);
             console.error(error);
-        }
-    }
-
-    setSubmitting(submitting) {
-        if (!this.submitButton) {
-            return;
-        }
-
-        this.submitButton.disabled = submitting;
-        this.submitButton.textContent = submitting
-            ? 'در حال ساخت...'
-            : 'افزودن کاراکتر';
-    }
-
-    showFormError(error) {
-        if (!this.formError) {
-            return;
-        }
-
-        const messages = Object.values(error.errors ?? {})
-            .flat()
-            .filter(Boolean);
-
-        this.formError.textContent =
-            messages[0] ?? error.message ?? 'فرم معتبر نیست.';
-        this.formError.hidden = false;
-    }
-
-    clearFormError() {
-        if (this.formError) {
-            this.formError.hidden = true;
-            this.formError.textContent = '';
         }
     }
 

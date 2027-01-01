@@ -1,1 +1,0 @@
-Release 14 validation passed: 344 JS files, 2 games, 8 installed characters.

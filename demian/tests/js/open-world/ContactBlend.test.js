@@ -52,7 +52,7 @@ test('overlapping actors use stable identity, a clipped alpha mask and an isolat
 });
 
 test('near props share a surface across multiple moving silhouettes', () => {
-    for (const kind of ['player', 'actor', 'rabbit', 'pishi', 'find']) {
+    for (const kind of ['player', 'actor', 'rabbit', 'find']) {
         const { trace, ink, queue, add, ctx, contacts, shared } = setup();
         add('scenery', 'near', .2);
         add(kind, 'body', 0);

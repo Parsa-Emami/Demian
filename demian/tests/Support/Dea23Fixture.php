@@ -22,7 +22,7 @@ final class Dea23Fixture
     public static function run(string $player,int $score,string $rules='fixture-v1',string $status='verified'): string
     {
         $id=(string)Str::uuid();$started=app(Clock::class)->now()->modify('-2 days')->format('Y-m-d H:i:s');
-        DB::table('arcade_runs')->insert(['id'=>$id,'player_id'=>$player,'request_id'=>(string)Str::uuid(),'game_id'=>'dino-run','rules_version'=>$rules,'character_slug'=>'darya','seed'=>1,'track_width'=>420,'status'=>$status,'score'=>$score,'replay_hash'=>hash('sha256',$id),'started_at'=>$started,'expires_at'=>$started,'completed_at'=>$started,'created_at'=>now(),'updated_at'=>now()]);
+        DB::table('arcade_runs')->insert(['id'=>$id,'player_id'=>$player,'request_id'=>(string)Str::uuid(),'game_id'=>'dino-run','rules_version'=>$rules,'character_slug'=>'helia','seed'=>1,'track_width'=>420,'status'=>$status,'score'=>$score,'replay_hash'=>hash('sha256',$id),'started_at'=>$started,'expires_at'=>$started,'completed_at'=>$started,'created_at'=>now(),'updated_at'=>now()]);
         DB::table('arcade_replays')->insert(['run_id'=>$id,'transitions'=>'[]','created_at'=>now()]);
         return $id;
     }

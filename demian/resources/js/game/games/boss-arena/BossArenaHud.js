@@ -1,4 +1,4 @@
-import { label, leadName } from '../../characters/PracticeNames.js';
+import { leadName } from '../../characters/PracticeNames.js';
 import { trials, techniques, trialCue, tactics, enemyName } from './LanternPresentation.js';
 import { assignUiLayer, UI_LAYER } from '../../ui/UiLayer.js';
 import { COMBAT_TICK_RATE } from '../../combat/CombatRules.js';
@@ -155,7 +155,7 @@ export default class BossArenaHud {
         this.character.addEventListener('change', () => this.updateMode());
         this.difficulty = this.form.elements.namedItem('difficulty');
         for (const character of characters) {
-            this.character.add(new Option(character.slug === 'helia' && label ? label : character.name, character.slug, false, slug === character.slug));
+            this.character.add(new Option(character.name, character.slug, false, slug === character.slug));
         }
         this.difficulty.value = difficulty;
         this.form.querySelector('[data-boss-world]').hidden = !fromWorld;

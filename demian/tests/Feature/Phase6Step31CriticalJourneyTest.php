@@ -33,7 +33,7 @@ final class Phase6Step31CriticalJourneyTest extends TestCase
             'request_id' => (string) Str::uuid(),
             'game_id' => 'dino-run',
             'rules_version' => app(RunnerReplayVerifier::class)->rules()['version'],
-            'character_slug' => 'darya',
+            'character_slug' => 'helia',
             'track_width' => $fixture['width'],
         ];
         $endpoint = '/api/v1/arcade/runs';

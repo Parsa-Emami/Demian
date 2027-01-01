@@ -1,6 +1,6 @@
 from math import cos, sin, tau
 
-from darya_v16_motion import Pose, gait, smooth
+from helia_pose import Pose, gait, smooth
 
 NEUTRAL = Pose()
 STANCE = Pose((0, 5, .04), ((12, 0, -.06), (-12, 0, .10)), ((23, -25), (14, -30)))

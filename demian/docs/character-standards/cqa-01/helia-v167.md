@@ -2,7 +2,7 @@
 
 [شیت اصلی](../../../sources/helia-v167/helia.webp) · [پرتره](../../../sources/helia-v167/portrait.png) · [هشت نما](../../../sources/helia-v167/turnaround.png) · [مطالعهٔ مبارزه](../../../sources/helia-v167/combat.png) · [اثر انگشت فایل‌ها](helia-v167.json)
 
-شناسهٔ ذخیره‌شده همچنان `helia` و قالب بسته `16` است. در ساخت تمرینی، مقدار دقیق `16.7` پرتره، اطلس‌های جدید و رندر مبارزه را انتخاب می‌کند. قرارداد حرکت RC1 و شواهد رز و زهره دست‌نخورده‌اند. برای مقایسهٔ جدید از `practiceGoldenReference` در [سیاست تولید](../../../resources/game/character-generation-policy-v1.json) استفاده کنید.
+شناسهٔ ذخیره‌شده همچنان `helia` و قالب بسته `16` است. در ساخت تمرینی، مقدار دقیق `16.7` پرتره، اطلس‌های جدید و رندر مبارزه را انتخاب می‌کند. قرارداد حرکت RC1 حفظ می‌شود. برای مقایسهٔ جدید از `practiceGoldenReference` در [سیاست تولید](../../../resources/game/character-generation-policy-v1.json) استفاده کنید.
 
 ![راه رفتن، دویدن، دویدن سریع، مبارزه و هشت جهت هلیا](evidence/helia-v167-motion.webp)
 

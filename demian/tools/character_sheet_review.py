@@ -89,6 +89,7 @@ def donor_hashes(root, slug, policy, decision):
             other = read_json(path)
             donors.update(v['sha256'] for v in other['identity'].values())
             donors.update(v['imageSha256'] for v in other['profiles'].values())
+    donors.update(digest(path) for path in (root / 'sources/original-sheets').glob('*') if path.is_file())
     for path in (root / 'public/assets/characters').glob('*/source-*/reference.*'):
         if path.parents[1].name != slug and path.is_file():
             donors.add(digest(path))

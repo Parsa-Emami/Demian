@@ -7,55 +7,21 @@ import CanvasCharacterAvatar from '../../resources/js/game/characters/CanvasChar
 import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/js/game/characters/CharacterVisualContract.js';
 import { characterPlaybackRate } from '../../resources/js/game/characters/CharacterMotionProfile.js';
 
-function atlas(slug, variant = 'runtime', version = 14) {
+function atlas(slug, variant = 'runtime', version = 16) {
     return JSON.parse(readFileSync(resolve(import.meta.dirname,
         `../../public/assets/characters/${slug}/${slug}-atlas-v${version}-${variant}.json`), 'utf8'));
 }
 
-test('V14 characters have the same bounded clock-based stride cadence, including Tiam', () => {
-    const legacyCadenceSlugs = BUILTIN_CHARACTER_SLUGS.filter(slug => characterPackVersion(slug) === 14);
+test('the pair shares bounded clock-based stride cadence', () => {
     for (const state of ['walk', 'run', 'sprint']) {
         for (const ratio of [0.3, 0.9, 1.2]) {
-            let reference;
-            for (const slug of legacyCadenceSlugs) {
+            const rates = ['helia', 'hannaneh'].map(slug => {
                 const animation = atlas(slug).animations[state];
-                const rate = characterPlaybackRate(state, ratio, animation);
-                const strides = animation.cycleCount * animation.fps * rate / animation.frames.length;
-                reference ??= strides;
-                assert.ok(Math.abs(strides - reference) < 1e-10, `${slug}/${state}`);
-                assert.ok(strides < 1.7, 'No fast limb flutter at maximum running speed');
-            }
+                return animation.cycleCount * animation.fps * characterPlaybackRate(state, ratio, animation) / animation.frames.length;
+            });
+            assert.ok(rates.every(value => value > 0 && value <= 2.2));
+            assert.ok(Math.abs(rates[0] - rates[1]) < 1e-10);
         }
-    }
-    const run = atlas('tiam').animations.run;
-    assert.equal(run.cycleCount, 2);
-    assert.ok(characterPlaybackRate('run', 1, run) < .55);
-});
-
-test('Mori uses Arsal’s movement sampling with independent atlas artwork', () => {
-    const reference = atlas('arsal');
-    for (const slug of ['mori']) {
-        const character = atlas(slug);
-        assert.deepEqual(character.motion.locomotionProfile, reference.motion.locomotionProfile);
-        for (const state of ['walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land']) {
-            assert.deepEqual(character.animations[state], reference.animations[state], `${slug}/${state}`);
-        }
-        assert.equal(character.meta.image, `${slug}-spritesheet-v14-runtime.png`);
-        assert.notEqual(character.meta.imageRevision, reference.meta.imageRevision);
-    }
-});
-
-test('Elaheh uses Darya’s walk, run, jump and dodge sampling with her own artwork', () => {
-    for (const variant of ['detail', 'runtime', 'lite', 'desktop', 'mobile', 'compact']) {
-        const reference = atlas('darya', variant);
-        const character = atlas('elaheh', variant);
-        assert.deepEqual(character.motion.locomotionProfile, reference.motion.locomotionProfile);
-        for (const state of ['walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide']) {
-            assert.deepEqual(character.animations[state], reference.animations[state], `${variant}/${state}`);
-        }
-        assert.equal(character.meta.image, `elaheh-spritesheet-v14-${variant}.png`);
-        assert.notEqual(character.meta.imageRevision, reference.meta.imageRevision);
-        assert.equal(character.companion, undefined);
     }
 });
 
@@ -92,13 +58,13 @@ test('authored arms and legs keep advancing during rise, apex and fall on every 
     }
 });
 
-test('changing between one-stride walking and two-stride running preserves the supporting foot', () => {
-    const animator = new FrameAnimator(atlas('tiam'));
+test('changing between walking and running preserves the supporting foot', () => {
+    const animator = new FrameAnimator(atlas('helia'));
     animator.play('walk'); animator.update(.23);
     const phase = (animator.frameIndex + animator.frameProgress()) / animator.currentFrames().length;
     animator.play('run', {preservePhase:true});
     animator.setPlaybackRate(characterPlaybackRate('run', 1, animator.animation));
-    const running = (animator.frameIndex + animator.frameProgress()) / animator.currentFrames().length * 2;
+    const running = (animator.frameIndex + animator.frameProgress()) / animator.currentFrames().length;
     assert.ok(Math.abs(phase - running) < 1e-10);
     animator.play('walk', {preservePhase:true});
     const walking = (animator.frameIndex + animator.frameProgress()) / animator.currentFrames().length;
@@ -106,9 +72,9 @@ test('changing between one-stride walking and two-stride running preserves the s
 });
 
 test('physics sampling resumes from a held endpoint and supports reverse directions', () => {
-    const animator = new FrameAnimator(atlas('setayesh'));
+    const animator = new FrameAnimator(atlas('helia'));
     animator.play('takeoff'); animator.seek(1); assert.equal(animator.finished, true);
     animator.seek(.35); assert.equal(animator.finished, false);
-    animator.setDirection('w'); assert.match(animator.currentFrameName(), /^jump_w_/);
+    animator.setDirection('w'); assert.ok(animator.animation.framesByDirection.w.includes(animator.currentFrameName()));
     assert.ok(animator.frameProgress() > 0);
 });

@@ -1,6 +1,6 @@
 # Classic Practice 3.55.0 · Lantern Rooftops
 
-Open the 29-character Practice page, press P and select تمرین صعود. Use arrows or WASD for movement, Shift to walk and Space to jump. On a standard gamepad use the directional pad or left stick, left shoulder to walk and the bottom face button to jump. The on-screen buttons support simultaneous holds. The course restarts locally and never calls ranking or redemption services.
+Open the Practice page, press P and select تمرین صعود. Use arrows or WASD for movement, Shift to walk and Space to jump. On a standard gamepad use the directional pad or left stick, left shoulder to walk and the bottom face button to jump. The on-screen buttons support simultaneous holds. The course restarts locally and never calls ranking or redemption services.
 
 ## Reference study
 
@@ -24,13 +24,13 @@ The 60 Hz course has ledge catch, alternating lateral grips, drop, pull-up, eigh
 
 ## Character review
 
-The [technical record](classic-motion-355.json) keeps both original sheet hashes and the previous runtime snapshots. The 3.18.4 approval, 3.23.0 reference, 3.42.0 pair and 3.54 cast registrations are retained. This revision has no new owner approval. The pair uses the same 164 cm reference, pivot, joint targets, timing and movement distances. Material and hair motion can differ. Helia keeps the approved baked runner drawings. The fitted costumes use the revised runner joint curves.
+The [technical record](classic-motion-355.json) keeps both original sheet hashes and the previous runtime snapshots. The 3.18.4 approval, 3.23.0 reference, and 3.42.0 pair are retained. This revision has no new owner approval. The pair uses the same 164 cm reference, pivot, joint targets, timing and movement distances. Material and hair motion can differ. Helia keeps the approved baked runner drawings. The fitted costumes use the revised runner joint curves.
 
 - Helia retains dark wavy hair, own gaze and turned head, pendant, wide trousers and left wrist detail. Silver buckle highlights follow the cloth. Check front, three-quarter, side and rear poses through the first ledge and the win.
 - Hannaneh retains the pale face-framing strands, own gaze, dark ribbed roll neck, fitted trousers and boots. Added collar and hem shading stays inside the cloth. Her contact shadow uses her own trim anchor. Check the fast stride seam, landing, slide exit and back view on the ladder.
 
 ## Repeatable checks
 
-Run the JS suite, ClassicPairStandard, the character generation gate against the base in the technical record, and the static release audit. With DEMIAN_QA_SITE pointing at the built Practice directory, use tools/qa/check_runner_pose.mjs --ensemble, tools/qa/check_helia_family.mjs and tools/qa/check_roofline.mjs. The last check drives the built route via keyboard at controlled simulation times and verifies the state sequence, finish and reset. For a synchronized review, set DEMIAN_LOOKS=helia,hannaneh and DEMIAN_ROOF_FRAMES to a temporary output folder.
+Run the JS suite, ClassicPairStandard, the character generation gate against the base in the technical record, and the static release audit. With DEMIAN_QA_SITE pointing at the built Practice directory, use tools/qa/check_runner_pose.mjs, tools/qa/check_helia_family.mjs and tools/qa/check_roofline.mjs. The last check drives the built route via keyboard at controlled simulation times and verifies the state sequence, finish and reset. For a synchronized review, set DEMIAN_LOOKS=helia,hannaneh and DEMIAN_ROOF_FRAMES to a temporary output folder.
 
 The candidate measured mean lateral ankle span of 0.0468 world units across 96 stance windows, previously 0.1035. This measures a component of foot travel. The Chromium checks used desktop and emulated phone viewports. The Classic 2D, Pixelorama, motion, collision and Caspian reviews covered sheet registration, joint continuity, contact, C++ parity and Canvas rendering. Physical phones, independent Unreal Editor texture playback and production performance remain separate checks. Restore the entire previous playable tree and release metadata together for rollback.

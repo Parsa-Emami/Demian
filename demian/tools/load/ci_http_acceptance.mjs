@@ -125,7 +125,7 @@ try {
     assert.equal(new Set(identities.map(x=>x.player_id)).size,users);
     assert.equal(new Set(identities.map(x=>x.token)).size,users);
     const starts = await Promise.all(identities.map(async ({ token }) => {
-        const payload = { request_id: randomUUID(), game_id: 'dino-run', character_slug: 'darya',
+        const payload = { request_id: randomUUID(), game_id: 'dino-run', character_slug: 'helia',
             track_width: 420, rules_version: rules.version };
         const result = await request('/runs', { token, body: payload, group: 'start' });
         assert.equal(result.status, 201, 'Run start failed: ' + (result.data?.message ?? 'unknown'));

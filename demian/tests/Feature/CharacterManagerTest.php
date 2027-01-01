@@ -4,13 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Character;
 use App\Services\Characters\CharacterAssetService;
-use Database\Seeders\AmirRezaCharacterSeeder;
 use Database\Seeders\BuiltinCharacterSeeder;
-use Database\Seeders\ImanCharacterSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class CharacterManagerTest extends TestCase
@@ -33,227 +28,69 @@ class CharacterManagerTest extends TestCase
             ->assertSee('data-selection-hero', false);
     }
 
-    public function test_all_builtin_characters_can_be_seeded_and_listed(): void
+    public function test_only_the_two_current_packs_are_seeded_and_can_be_selected(): void
     {
         $this->seed(BuiltinCharacterSeeder::class);
+        $ids = Character::query()->pluck('id', 'slug')->all();
+        $this->seed(BuiltinCharacterSeeder::class);
 
-        $response = $this->getJson('/characters')
-            ->assertOk()
-            // Character Core V4: darya is the seeded gold-standard
-            // production / default-active character (see
-            // database/seeders/BuiltinCharacterSeeder.php and
-            // docs/character-standards/CHARACTER_CORE_V4_IMPLEMENTATION.md).
-            // CharacterController::index() orders by is_active desc first,
-            // so the active character — Darya — is data.0.
-            ->assertJsonPath('data.0.slug', 'darya')
-            ->assertJsonPath('data.0.is_active', true);
+        $this->assertSame(['helia'], config('demian-arcade.characters'));
+        $this->assertSame(['helia', 'hannaneh'], config('demian-arcade.studio_characters'));
+        $this->assertSame($ids, Character::query()->pluck('id', 'slug')->all());
+        $this->assertDatabaseCount('characters', 2);
+        $this->getJson('/characters')->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.slug', 'helia')->assertJsonPath('data.0.is_active', true)
+            ->assertJsonPath('data.1.slug', 'hannaneh')->assertJsonPath('data.1.is_active', false);
 
-        foreach ([
-            ['darya', 'DARYA / دریا'],
-            ['tiam', 'TIAM / تیام'],
-            ['helia', 'HELIA / هلیا'],
-            ['setayesh', 'SETAYESH / ستایش'],
-            ['uzudi', 'UZUDI / اوزودی'],
-            ['elaheh', 'ELAHEH / الهه'],
-            ['marjan', 'MARJAN / مرجان'],
-            ['mohana', 'MOHANA / مهنا'],
-            ['zohre', 'ZOHRE / زهره'],
-            ['kiana', 'KIANA / کیانا'],
-            ['amirreza', 'AMIRREZA / امیررضا'],
-            ['hanna', 'HANNA / حنا'],
-            ['ainaz', 'AINAZ / آیناز'],
-            ['arsal', 'ARSAL / ارسل'],
-            ['sadro', 'SADRO / صدرو'],
-            ['mojtaba', 'MOJTABA / مجتبی'],
-            ['mobina', 'MOBINA / مبینا'],
-            ['negar', 'NEGAR / نگار'],
-            ['dandelox', 'DANDELOX / دندلاکس'],
-            ['iman', 'IMAN / ایمان'],
-            ['amin', 'AMIN / امین'],
-            ['hossein', 'HOSSEIN / حسین'],
-            ['yalda', 'YALDA / یلدا'],
-            ['mori', 'MORI / موری'],
-        ] as [$slug, $name]) {
-            $response->assertJsonFragment([
-                'slug' => $slug,
-                'name' => $name,
-                'is_builtin' => true,
-            ]);
-        }
+        foreach (['hannaneh' => ['HANNANEH / حنانه', 'webp'], 'helia' => ['HELIA / هلیا', 'png']] as $slug => [$name, $format]) {
+            $character = Character::findOrFail($ids[$slug]);
+            $this->assertSame($name, $character->name);
+            $this->assertSame('ground-runner', $character->settings['locomotion_style']);
+            $this->assertSame(16, $character->settings['asset_pack_version']);
+            $this->assertFileExists(public_path($character->sprite_sheet_path));
+            $this->assertFileExists(public_path($character->atlas_path));
+            foreach (['desktop', 'mobile', 'compact'] as $device) {
+                $manifest = app(CharacterAssetService::class)->getOptimizedManifest($character->id, $device);
+                $this->assertSame($slug === 'helia', $manifest['is_production_ready']);
+                $this->assertSame($slug === 'helia' ? 'gold_standard_production' : 'practice_candidate', $manifest['production_status']);
+                $this->assertSame(16, $manifest['pack_version']);
+                $atlas = "assets/characters/{$slug}/{$slug}-atlas-v16-{$device}.json";
+                $image = "assets/characters/{$slug}/{$slug}-spritesheet-v16-{$device}.{$format}";
+                $this->assertSame(asset($atlas), $manifest['atlas']);
+                $this->assertSame(asset($image), $manifest['image']);
+                $this->assertFileExists(public_path($atlas));
+                $this->assertFileExists(public_path($image));
+            }
 
-        // Updated asset pack versions
-        $packVersions = ['darya' => 15, 'tiam' => 14, 'helia' => 16, 'setayesh' => 14, 'uzudi' => 15, 'elaheh' => 14, 'marjan' => 14, 'mohana' => 14, 'zohre' => 16, 'kiana' => 14, 'amirreza' => 14, 'hanna' => 14, 'ainaz' => 14, 'arsal' => 15, 'sadro' => 14, 'mojtaba' => 14, 'mobina' => 14, 'negar' => 16, 'dandelox' => 14, 'iman' => 14, 'amin' => 14, 'hossein' => 14, 'yalda' => 14, 'mori' => 14];
-        $this->assertSame(array_keys($packVersions), config('demian-arcade.characters'));
-
-        foreach ($packVersions as $slug => $version) {
-            $format = $slug === 'negar' ? 'webp' : 'png';
-            $response->assertJsonFragment([
-                'slug' => $slug,
-                'sprite_url' => asset("assets/characters/{$slug}/{$slug}-spritesheet-v{$version}-mobile.{$format}"),
-                'atlas_url' => asset("assets/characters/{$slug}/{$slug}-atlas-v{$version}-mobile.json"),
-            ]);
+            $this->postJson("/characters/{$character->id}/activate")
+                ->assertOk()->assertJsonPath('data.slug', $slug)->assertJsonPath('data.is_active', true);
+            $this->getJson('/characters')->assertOk()->assertJsonPath('data.0.slug', $slug);
+            $this->assertSame(1, Character::query()->where('is_active', true)->count());
+            $this->patchJson("/characters/{$character->id}", ['slug' => 'retired'])->assertUnprocessable();
         }
     }
 
-    public function test_tiam_survives_reseeding_and_can_be_activated_with_homayoun(): void
+    public function test_stale_records_cannot_be_played_and_reseeding_preserves_uploaded_records(): void
     {
-        $this->seed(BuiltinCharacterSeeder::class);
-        $tiam = Character::query()->where('slug', 'tiam')->firstOrFail();
-        $id = $tiam->id;
+        $row = [
+            'name' => 'Retired', 'slug' => 'retired', 'is_builtin' => true, 'is_active' => true,
+            'sprite_sheet_path' => 'unused.png', 'atlas_path' => 'unused.json',
+        ];
+        $retired = Character::create($row);
+        $upload = Character::create([...$row, 'slug' => 'private', 'is_builtin' => false, 'is_active' => false]);
+        $old = Character::create([...$row, 'slug' => 'helia', 'is_active' => false]);
+
+        $this->getJson('/characters')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.slug', 'helia');
+        $this->getJson("/characters/{$retired->id}")->assertNotFound();
+        $this->postJson("/characters/{$retired->id}/activate")->assertNotFound();
+        $this->postJson("/characters/{$upload->id}/activate")->assertNotFound();
 
         $this->seed(BuiltinCharacterSeeder::class);
-        $this->assertSame($id, Character::query()->where('slug', 'tiam')->firstOrFail()->id);
-        $this->assertSame('homayoun', $tiam->fresh()->settings['companion']);
 
-        $this->postJson("/characters/{$id}/activate")
-            ->assertOk()
-            ->assertJsonPath('data.slug', 'tiam')
-            ->assertJsonPath('data.is_active', true);
-        $this->getJson('/characters')->assertOk()->assertJsonPath('data.0.slug', 'tiam');
-        $this->assertSame(1, Character::query()->where('is_active', true)->count());
-    }
-
-    public function test_hanna_is_installed_idempotently_and_can_be_selected_with_all_full_asset_variants(): void
-    {
-        $this->seed(BuiltinCharacterSeeder::class);
-        $hanna = Character::query()->where('slug', 'hanna')->firstOrFail();
-        $id = $hanna->id;
-        $this->seed(BuiltinCharacterSeeder::class);
-        $this->assertSame($id, $hanna->fresh()->id);
-        $this->assertSame('ground-runner', $hanna->fresh()->settings['locomotion_style']);
-        $this->assertSame(14, $hanna->fresh()->settings['asset_pack_version']);
-        $this->assertNull($hanna->fresh()->settings['companion']);
-
-        foreach (['desktop', 'mobile', 'compact'] as $variant) {
-            $manifest = app(CharacterAssetService::class)->getOptimizedManifest($id, $variant);
-            $this->assertTrue($manifest['is_production_ready']);
-            $this->assertStringEndsWith("hanna-atlas-v14-{$variant}.json", $manifest['atlas']);
-            $this->assertStringEndsWith("hanna-spritesheet-v14-{$variant}.png", $manifest['image']);
-        }
-        $this->postJson("/characters/{$id}/activate")
-            ->assertOk()->assertJsonPath('data.slug', 'hanna')->assertJsonPath('data.is_active', true);
-        $this->getJson('/characters')->assertOk()->assertJsonPath('data.0.slug', 'hanna');
-        $this->assertSame(1, Character::query()->where('is_active', true)->count());
-    }
-
-    public function test_ainaz_is_installed_idempotently_and_can_be_selected_with_all_full_asset_variants(): void
-    {
-        $this->seed(BuiltinCharacterSeeder::class);
-        $ainaz = Character::query()->where('slug', 'ainaz')->firstOrFail();
-        $id = $ainaz->id;
-        $this->seed(BuiltinCharacterSeeder::class);
-        $this->assertSame($id, $ainaz->fresh()->id);
-        $this->assertSame('ground-runner', $ainaz->fresh()->settings['locomotion_style']);
-        $this->assertSame(14, $ainaz->fresh()->settings['asset_pack_version']);
-        $this->assertNull($ainaz->fresh()->settings['companion']);
-
-        foreach (['desktop', 'mobile', 'compact'] as $variant) {
-            $manifest = app(CharacterAssetService::class)->getOptimizedManifest($id, $variant);
-            $this->assertTrue($manifest['is_production_ready']);
-            $this->assertStringEndsWith("ainaz-atlas-v14-{$variant}.json", $manifest['atlas']);
-            $this->assertStringEndsWith("ainaz-spritesheet-v14-{$variant}.png", $manifest['image']);
-        }
-        $this->postJson("/characters/{$id}/activate")
-            ->assertOk()->assertJsonPath('data.slug', 'ainaz')->assertJsonPath('data.is_active', true);
-        $this->getJson('/characters')->assertOk()->assertJsonPath('data.0.slug', 'ainaz');
-        $this->assertSame(1, Character::query()->where('is_active', true)->count());
-    }
-
-    public function test_arsal_is_installed_idempotently_and_can_be_selected_with_all_full_asset_variants(): void
-    {
-        $legacy = Character::query()->create([
-            'name' => 'Legacy Arsal', 'slug' => 'arsal', 'is_builtin' => true, 'is_active' => false,
-            'sprite_sheet_path' => 'assets/characters/arsal/arsal-spritesheet-v9-mobile.png',
-            'atlas_path' => 'assets/characters/arsal/arsal-atlas-v9-mobile.json',
-            'settings' => ['asset_pack_version' => 9],
-        ]);
-        Cache::put("char_manifest_v14_{$legacy->id}_mobile_pack9", ['pack_version' => 9], 3600);
-        $upgraded = app(CharacterAssetService::class)->getOptimizedManifest($legacy->id, 'mobile');
-        $this->assertSame(15, $upgraded['pack_version']);
-        $this->assertTrue($upgraded['is_production_ready']);
-        $this->seed(BuiltinCharacterSeeder::class);
-        $arsal = Character::query()->where('slug', 'arsal')->firstOrFail();
-        $id = $arsal->id;
-        $this->assertSame($legacy->id, $id);
-        $this->seed(BuiltinCharacterSeeder::class);
-        $this->assertSame($id, $arsal->fresh()->id);
-        $this->assertSame('ground-runner', $arsal->fresh()->settings['locomotion_style']);
-        $this->assertSame(15, $arsal->fresh()->settings['asset_pack_version']);
-        $this->assertNull($arsal->fresh()->settings['companion']);
-
-        foreach (['desktop', 'mobile', 'compact'] as $variant) {
-            $manifest = app(CharacterAssetService::class)->getOptimizedManifest($id, $variant);
-            $this->assertTrue($manifest['is_production_ready']);
-            $this->assertStringEndsWith("arsal-atlas-v15-{$variant}.json", $manifest['atlas']);
-            $this->assertStringEndsWith("arsal-spritesheet-v15-{$variant}.png", $manifest['image']);
-        }
-        $this->postJson("/characters/{$id}/activate")
-            ->assertOk()->assertJsonPath('data.slug', 'arsal')->assertJsonPath('data.is_active', true);
-        $this->getJson('/characters')->assertOk()->assertJsonPath('data.0.slug', 'arsal');
-        $this->assertSame(1, Character::query()->where('is_active', true)->count());
-    }
-
-    public function test_iman_is_installed_idempotently_and_can_be_selected_with_all_full_asset_variants(): void
-    {
-        $legacy = Character::query()->create([
-            'name' => 'Legacy Iman', 'slug' => 'iman', 'is_builtin' => true, 'is_active' => false,
-            'sprite_sheet_path' => 'assets/characters/iman/iman-spritesheet-v9-mobile.png',
-            'atlas_path' => 'assets/characters/iman/iman-atlas-v9-mobile.json',
-            'settings' => ['asset_pack_version' => 9],
-        ]);
-        Cache::put("char_manifest_v14_{$legacy->id}_mobile_pack9", ['pack_version' => 9], 3600);
-        $upgraded = app(CharacterAssetService::class)->getOptimizedManifest($legacy->id, 'mobile');
-        $this->assertSame(14, $upgraded['pack_version']);
-        $this->assertTrue($upgraded['is_production_ready']);
-        $this->seed(ImanCharacterSeeder::class);
-        $iman = Character::query()->where('slug', 'iman')->firstOrFail();
-        $id = $iman->id;
-        $this->assertSame($legacy->id, $id);
-        $this->seed(BuiltinCharacterSeeder::class);
-        $this->assertSame($id, $iman->fresh()->id);
-        $this->assertSame('ground-runner', $iman->fresh()->settings['locomotion_style']);
-        $this->assertSame(14, $iman->fresh()->settings['asset_pack_version']);
-        $this->assertNull($iman->fresh()->settings['companion']);
-
-        foreach (['desktop', 'mobile', 'compact'] as $variant) {
-            $manifest = app(CharacterAssetService::class)->getOptimizedManifest($id, $variant);
-            $this->assertTrue($manifest['is_production_ready']);
-            $this->assertStringEndsWith("iman-atlas-v14-{$variant}.json", $manifest['atlas']);
-            $this->assertStringEndsWith("iman-spritesheet-v14-{$variant}.png", $manifest['image']);
-        }
-        $this->postJson("/characters/{$id}/activate")
-            ->assertOk()->assertJsonPath('data.slug', 'iman')->assertJsonPath('data.is_active', true);
-        $this->getJson('/characters')->assertOk()->assertJsonPath('data.0.slug', 'iman');
-        $this->assertSame(1, Character::query()->where('is_active', true)->count());
-    }
-
-    public function test_legacy_amirreza_upgrades_in_place_and_can_be_selected_with_the_wing_assisted_pack(): void
-    {
-        $amirreza = Character::query()->create([
-            'name' => 'Legacy AmirReza', 'slug' => 'amirreza', 'is_builtin' => true, 'is_active' => false,
-            'sprite_sheet_path' => 'assets/characters/amirreza/amirreza-spritesheet-v9-mobile.png',
-            'atlas_path' => 'assets/characters/amirreza/amirreza-atlas-v9-mobile.json',
-            'settings' => ['asset_pack_version' => 9, 'locomotion_style' => 'ground-runner'],
-        ]);
-        $id = $amirreza->id;
-        Cache::put("char_manifest_v14_{$id}_mobile", ['pack_version' => 9], 3600);
-        $manifest = app(CharacterAssetService::class)->getOptimizedManifest($id, 'mobile');
-        $this->assertSame(14, $manifest['pack_version']);
-        $this->assertTrue($manifest['is_production_ready']);
-        $this->assertStringEndsWith('amirreza-atlas-v14-mobile.json', $manifest['atlas']);
-
-        $this->seed(AmirRezaCharacterSeeder::class);
-        $this->seed(AmirRezaCharacterSeeder::class);
-        $amirreza = Character::query()->where('slug', 'amirreza')->firstOrFail();
-        $this->assertSame($id, $amirreza->id);
-        $this->assertSame(14, $amirreza->settings['asset_pack_version']);
-        $this->assertSame('wing-assisted', $amirreza->settings['locomotion_style']);
-        $this->assertSame('wing-assisted', Character::query()->where('slug', 'uzudi')->firstOrFail()->settings['locomotion_style']);
-        $this->assertSame('darya', Character::query()->where('is_active', true)->firstOrFail()->slug);
-
-        $this->postJson("/characters/{$id}/activate")
-            ->assertOk()->assertJsonPath('data.slug', 'amirreza')->assertJsonPath('data.is_active', true);
-        $this->getJson('/characters')->assertOk()->assertJsonPath('data.0.slug', 'amirreza');
-        $this->assertSame(1, Character::query()->where('is_active', true)->count());
+        $this->assertModelMissing($retired);
+        $this->assertModelExists($upload);
+        $this->assertSame('helia', $old->fresh()->slug);
+        $this->assertTrue($old->fresh()->is_active);
+        $this->getJson('/characters')->assertOk()->assertJsonCount(2, 'data');
     }
 }

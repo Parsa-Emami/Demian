@@ -61,7 +61,7 @@ final class CafePhase10AuthorizationTest extends TestCase
         DB::table('arcade_runs')->insert([
             'id' => $run, 'player_id' => $player, 'request_id' => (string) Str::uuid(),
             'game_id' => 'dino-run', 'rules_version' => 'cafe-runner-v2',
-            'character_slug' => 'darya', 'seed' => 1, 'track_width' => 420,
+            'character_slug' => 'helia', 'seed' => 1, 'track_width' => 420,
             'status' => 'verified', 'score' => 900, 'ticks' => 120, 'passed' => 1,
             'replay_hash' => hash('sha256', $run),
             'started_at' => '2026-11-10 10:00:00', 'expires_at' => '2026-11-10 11:00:00',

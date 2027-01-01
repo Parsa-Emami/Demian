@@ -12,7 +12,6 @@ const html = readFileSync(index, 'utf8');
 const cast = releaseCastForMarkup(html);
 const expectedCards = cast
     .map(slug => `builtin-${slug}`);
-if (html.includes('data-cast-entry')) expectedCards.push('builtin-arsal');
 mkdirSync(output, { recursive: true });
 const mime = {
     '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCharacterRequest;
 use App\Http\Requests\UpdateCharacterRequest;
 use App\Models\Character;
 use App\Services\Characters\CharacterAssetService;
+use App\Services\Characters\CharacterIdentityService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -13,18 +14,18 @@ use Illuminate\Validation\ValidationException;
 class CharacterController extends Controller
 {
     public function __construct(
-        private readonly CharacterAssetService $assets
+        private readonly CharacterAssetService $assets,
+        private readonly CharacterIdentityService $identity
     ) {
     }
 
     public function index(): JsonResponse
     {
-        $installed = array_column((new \App\Services\Characters\CharacterIdentityService())->roster()['characters'] ?? [], 'slug');
+        $installed = array_column($this->identity->roster()['characters'], 'slug');
         $characters = Character::query()
-            ->whereNotIn('slug', ['ronak'])
-            ->where(fn ($query) => $query->where('is_builtin', false)->orWhereIn('slug', $installed))
+            ->where('is_builtin', true)
+            ->whereIn('slug', $installed)
             ->orderByDesc('is_active')
-            ->orderByDesc('is_builtin')
             ->orderBy('name')
             ->get()
             ->map(fn (Character $character) => $character->toStudioArray());
@@ -43,14 +44,12 @@ class CharacterController extends Controller
         );
 
         $character = DB::transaction(function () use ($validated, $paths): Character {
-            $hasActiveCharacter = Character::query()->where('is_active', true)->exists();
-
             return Character::query()->create([
                 'name' => $validated['name'],
                 'slug' => $validated['slug'],
                 ...$paths,
                 'is_builtin' => false,
-                'is_active' => !$hasActiveCharacter,
+                'is_active' => false,
                 'settings' => isset($validated['settings'])
                     ? json_decode($validated['settings'], true)
                     : [],
@@ -65,6 +64,8 @@ class CharacterController extends Controller
 
     public function show(Character $character): JsonResponse
     {
+        abort_if($character->is_builtin && !$this->identity->characterEntry($character->slug), 404);
+
         return response()->json(['data' => $character->toStudioArray()]);
     }
 
@@ -72,6 +73,7 @@ class CharacterController extends Controller
         UpdateCharacterRequest $request,
         Character $character
     ): JsonResponse {
+        abort_if($character->is_builtin && !$this->identity->characterEntry($character->slug), 404);
         if ($character->is_builtin && ($request->hasFile('sprite_sheet') || $request->hasFile('atlas'))) {
             throw ValidationException::withMessages([
                 'character' => 'فایل‌های کاراکترهای داخلی بازی قابل جایگزینی نیستند.',
@@ -109,8 +111,7 @@ class CharacterController extends Controller
 
     public function activate(Character $character): JsonResponse
     {
-        abort_if(in_array($character->slug, ['ronak'], true), 404);
-        abort_if($character->is_builtin && (new \App\Services\Characters\CharacterIdentityService())->characterEntry($character->slug) === null, 404);
+        abort_unless($character->is_builtin && $this->identity->characterEntry($character->slug), 404);
         DB::transaction(function () use ($character): void {
             Character::query()
                 ->whereKeyNot($character->getKey())
@@ -141,8 +142,8 @@ class CharacterController extends Controller
 
             if ($wasActive) {
                 Character::query()
-                    ->orderByDesc('is_builtin')
-                    ->orderBy('id')
+                    ->where('is_builtin', true)
+                    ->where('slug', $this->identity->defaultActiveSlug())
                     ->first()
                     ?->update(['is_active' => true]);
             }

@@ -35,7 +35,7 @@ final class BusinessAnalyticsPhase16Test extends TestCase
     {
         DB::table('arcade_runs')->insert(['id' => (string) Str::uuid(), 'player_id' => $player,
             'request_id' => (string) Str::uuid(), 'game_id' => 'dino-run', 'rules_version' => 'fixture',
-            'character_slug' => 'darya', 'seed' => 1, 'track_width' => 420, 'score' => 100, 'status' => $status,
+            'character_slug' => 'helia', 'seed' => 1, 'track_width' => 420, 'score' => 100, 'status' => $status,
             'started_at' => $time, 'expires_at' => CarbonImmutable::parse($time)->addHour(),
             'completed_at' => CarbonImmutable::parse($time)->addMinute(), 'replay_hash' => str_repeat('a', 64),
             'created_at' => now(), 'updated_at' => now()]);

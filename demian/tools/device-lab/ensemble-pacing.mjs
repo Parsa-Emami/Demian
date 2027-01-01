@@ -44,12 +44,12 @@ async function walk(page, cdp, index) {
 
 function sampleLook(kind) {
     const app = window.demianGameApplication, scene = app.activeGame;
-    const { look, metrics } = window.demianPreview;
+    const look = app.characterVisuals.activeSlug;
     const model = scene.model;
     if (scene.renderFailureCount || app.leaderboards.connected || document.documentElement.dataset.lookReady !== look) {
         throw Error('Unexpected Practice state');
     }
-    const shared = { game: app.activeGameId, state: app.sessionState, look, draws: metrics[kind],
+    const shared = { game: app.activeGameId, state: app.sessionState, look,
         rig: app.characterVisuals.activeSlug, activeMs: app.deviceQa.session.activeMs };
     if (kind === 'runner') return { ...shared, character: scene.avatar.slug, seed: scene.run.seed,
         tick: model.tick, passed: model.passed };
@@ -74,7 +74,7 @@ async function record(browser, look) {
         await page.goto('http://127.0.0.1:' + server.address().port + '/play.html?deviceQa=1&measure=1&look=' + look,
             { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(slug => window.demianGameApplication?.sessionState === 'menu'
-            && window.demianPreview?.look === slug && document.documentElement.dataset.lookReady === slug, look);
+            && window.demianGameApplication.characterVisuals.activeSlug === slug && document.documentElement.dataset.lookReady === slug, look);
         if (pinHigh) await page.evaluate(() => window.demianGameApplication.settings.update({ quality: 'high' }));
         const panel = page.locator('[data-device-qa] summary');
         await panel.tap();

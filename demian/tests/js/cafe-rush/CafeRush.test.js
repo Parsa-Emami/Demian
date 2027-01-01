@@ -198,7 +198,7 @@ test('a sharp running turn spills the tray and the spill leaves slippery ground'
     assert.equal(model.puddles.length, 1);
 });
 
-test('Uzudi arrives for the final thirty seconds and the pair earns 75 extra points', (t) => {
+test('The VIP arrives for the final thirty seconds and the pair earns 75 extra points', (t) => {
     const model = setup(t);
     model.start();
     model.elapsed = VIP_AT - .005;

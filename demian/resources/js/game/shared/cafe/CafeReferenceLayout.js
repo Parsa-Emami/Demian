@@ -3,9 +3,9 @@ export { CAFE_BOUNDS, CAFE_FLOOR };
 // Generated occupied cells include exact source furniture, walls and non-floor voids.
 export const CAFE_STATIC_COLLIDERS = CAFE_FBX.colliders;
 export const ROLE_PLAY_NPCS = freezeCafe([
-    { id: 'setayesh', name: 'ستایش', dialogueId: 'setayesh-intro', position: { x: .36, z: -24.84 }, color: 0x22d3ee },
-    { id: 'uzudi', name: 'اوزودی', dialogueId: 'uzudi-shift', position: { x: 3.24, z: -30.6 }, color: 0xf472b6 },
-    { id: 'amirreza', name: 'امیررضا', dialogueId: 'amirreza-arcade', position: { x: .36, z: -68.76 }, color: 0xfbbf24 },
+    { id: 'host', name: 'میزبان', dialogueId: 'host-intro', position: { x: .36, z: -24.84 }, color: 0x22d3ee },
+    { id: 'barista', name: 'باریستا', dialogueId: 'barista-shift', position: { x: 3.24, z: -30.6 }, color: 0xf472b6 },
+    { id: 'technician', name: 'تعمیرکار', dialogueId: 'technician-arcade', position: { x: .36, z: -68.76 }, color: 0xfbbf24 },
 ]);
 export const ROLE_PLAY_PICKUPS = freezeCafe([
     { id: 'coffee-1', itemId: 'coffee-cup', position: { x: 3.96, z: -9.72 }, color: 0xf59e0b },

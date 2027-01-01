@@ -1,4 +1,3 @@
-import { displayedLook } from '../../characters/FeaturedLook.js';
 import { paintRunnerEdge } from './RunnerEdge.js';
 import { runnerNight } from './DinoRunEnvironment.js';
 import { runningFloor, stepLight, windowRelief } from './RallyArcade.js';
@@ -128,9 +127,8 @@ export default class CaspianRenderer {
             const player = RUNNER_CONFIG.playerX;
             const platform = frame.platforms.find(p => p.anchor === model.body.surface);
             const pit = frame.gaps.some(p => player >= p.x && player < p.x + p.w);
-            const styled = displayedLook(avatar.slug) !== avatar.slug;
-            const index = styled || environment.reducedMotion ? -1 : (indices.get(name) ?? -1);
-            const flags = (!styled && characters[avatar.slug].rabbit ? 1 : 0) | (environment.reducedMotion ? 2 : 0)
+            const index = environment.reducedMotion ? -1 : (indices.get(name) ?? -1);
+            const flags = (characters[avatar.slug].rabbit ? 1 : 0) | (environment.reducedMotion ? 2 : 0)
                 | (model.grounded ? 4 : 0) | (model.duck ? 8 : 0) | (model.status === 'running' ? 16 : 0)
                 | ((!pit || platform) && frame.y >= 0 ? 32 : 0);
             const count = core.project((width - shift) / scale, height / scale, ground / scale, frame.distance,

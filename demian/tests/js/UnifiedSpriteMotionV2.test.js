@@ -14,7 +14,7 @@ function atlasFor({ slug, packVersion }, variant) {
 }
 
 test('Helia uses the shared motion contract in every current quality and with the previous cached atlas', () => {
-    const character = { slug: 'helia', packVersion: 15 };
+    const character = { slug: 'helia', packVersion: 16 };
     const pack = standard.packs[character.packVersion];
     for (const variant of standard.variants) {
         const atlas = atlasFor(character, variant);
@@ -23,7 +23,7 @@ test('Helia uses the shared motion contract in every current quality and with th
         assert.equal(new FrameAnimator(atlas).sharedAlias('dodge'), 'slide', variant);
     }
     const atlas = atlasFor(character, 'lite');
-    for (const [generatedFrameCount, expectedAlias] of [[432, 'slide'], [433, null]]) {
+    for (const [generatedFrameCount, expectedAlias] of [[891, 'slide'], [892, null]]) {
         const cached = { ...atlas, meta: { ...atlas.meta, generatedFrameCount } };
         assert.equal(new FrameAnimator(cached).sharedAlias('dodge'), expectedAlias);
     }
@@ -37,7 +37,7 @@ test('authored crawl and older crawl and dodge fallbacks work across shipped pac
             assert.equal(animator.has('crawl'), true, character.slug);
             const authoredCrawl = Boolean(atlas.animations.crawl);
             const crawlCount = atlas.meta.animationContract === rc1.id ? rc1.world.minimumDistinctFrames.crawl
-                : standard.packs[character.packVersion]?.clipsByCharacter?.[character.slug]?.crawl?.frames ?? 4;
+                : standard.packs[character.packVersion]?.clipsByCharacter?.[character.slug]?.crawl?.frames ?? standard.packs[character.packVersion].clips.crawl.frames;
             assert.equal(animator.play('crawl'), authoredCrawl ? 'crawl' : 'crouch', character.slug);
             for (const direction of standard.directions) {
                 animator.setDirection(direction);
@@ -50,7 +50,7 @@ test('authored crawl and older crawl and dodge fallbacks work across shipped pac
     const custom = new FrameAnimator({ meta: { version: 14, slug: 'custom' },
         animations: { idle: { frames: ['idle'] }, crouch: { frames: ['crouch'] } } });
     assert.equal(custom.has('crawl'), false);
-    const legacy = new FrameAnimator({ meta: { version: 12, slug: 'darya' },
+    const legacy = new FrameAnimator({ meta: { version: 12, slug: 'unknown' },
         animations: { idle: { frames: ['idle'] }, crouch: { frames: ['crouch'] } } });
     assert.equal(legacy.has('crawl'), false);
 });

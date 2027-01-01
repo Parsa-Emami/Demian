@@ -60,21 +60,18 @@ async function sampleRun(styled) {
     return { trace, samples, stage: [game.width, game.height, game.scale, game.ground] };
 }
 
-const ensemble=process.argv.includes('--ensemble');
-const skins=ensemble?(await import('../cast/released-subjects.mjs')).subjects:[];
 const filter=process.env.DEMIAN_LOOKS?.split(',');
 async function capture(browser, url, slug, mobile) {
-    const skin=skins.find(a=>a.slug===slug);
-    const rig=skin?'helia':slug;
+    const rig=slug;
     const page = await browser.newPage({ viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-        deviceScaleFactor: mobile && !ensemble ? 2 : 1, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
+        deviceScaleFactor: mobile ? 2 : 1, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     try {
         await page.addInitScript(id => localStorage.setItem('demian.character.slug.v1', id), rig);
-        assert.ok(skin?.gaze || eyeCenters[slug], 'Register the eye center in the three-quarter slot for ' + slug);
-        await page.addInitScript(observeRunnerHeads, skin?[...skin.gaze,true]:eyeCenters[slug]);
-        await page.goto(url + (ensemble?'/play.html?look='+slug:'')+'#runner=classic');
+        assert.ok(eyeCenters[slug], 'Register the eye center in the three-quarter slot for ' + slug);
+        await page.addInitScript(observeRunnerHeads, eyeCenters[slug]);
+        await page.goto(url + '#runner=classic');
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
         await page.evaluate(() => window.demianGameApplication.launchGame('dino-run', { seed: 271 }));
         await page.waitForFunction(id => {
@@ -84,7 +81,7 @@ async function capture(browser, url, slug, mobile) {
         assert.equal(await page.locator('[data-cast-choice],meta[name="demian-cast"]').count(), 0);
         assert.ok(!await page.evaluate(() => performance.getEntriesByType('resource')
             .some(r => /\/caspian\/(helia|hannaneh)\//.test(r.name))));
-        const result = await page.evaluate(sampleRun,!!skin);
+        const result = await page.evaluate(sampleRun,false);
         assert.deepEqual(errors, []);
         return result;
     } finally {
@@ -118,13 +115,13 @@ const server = serveLoadingSite(resolve(process.env.DEMIAN_QA_SITE ?? '_site'));
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 try {
-    const url = 'http://127.0.0.1:' + server.address().port + (process.argv.includes('--higgsfield') ? '/?cast=higgsfield' : '');
+    const url = 'http://127.0.0.1:' + server.address().port;
     for (const engine of process.argv.includes('--webkit') ? [chromium, webkit] : [chromium]) {
         const browser = await engine.launch(engine === chromium ? { executablePath: process.env.DEMIAN_BROWSER_EXECUTABLE } : {});
         try {
             for (const mobile of [true, false]) {
                 const reference = await capture(browser, url, LEAD, mobile);
-                for (const slug of [...CLASSIC_PRACTICE_CAST,...skins.map(a=>a.slug)].filter(id => id !== LEAD && (!filter || filter.includes(id)))) {
+                for (const slug of CLASSIC_PRACTICE_CAST.filter(id => id !== LEAD && (!filter || filter.includes(id)))) {
                     const candidate = await capture(browser, url, slug, mobile);
                     compare(reference, candidate);
                     console.log(engine.name(), mobile ? 'phone' : 'desktop', slug, candidate.trace.length, 'ticks,',

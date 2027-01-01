@@ -1,7 +1,7 @@
 from dataclasses import replace
 from math import cos, pi, sin, tau
 
-from darya_v16_motion import HEADING, Pose, airborne, compact, sampled, sequence, smooth, social, step
+from helia_pose import HEADING, Pose, airborne, compact, sampled, sequence, smooth, social, step
 
 
 def stride(direction, state, phase, runner):

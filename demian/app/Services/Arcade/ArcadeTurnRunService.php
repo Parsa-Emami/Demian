@@ -98,7 +98,7 @@ final class ArcadeTurnRunService
                 'player_id' => $player->id, 'request_id' => $data['request_id'],
                 'game_id' => $data['game_id'],
                 'rules_version' => $data['rules_version'],
-                'character_slug' => 'darya', 'track_width' => 420,
+                'character_slug' => config('demian-arcade.characters.0'), 'track_width' => 420,
                 'seed' => $seed, 'status' => 'started',
                 'started_at' => $started, 'expires_at' => $expiry,
             ]);

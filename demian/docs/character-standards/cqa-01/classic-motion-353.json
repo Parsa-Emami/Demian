@@ -6,21 +6,7 @@
   "baseCommit": "15ec3e854dc8c69aaa379ed21eebfe4c3009b182",
   "characters": [
     "helia",
-    "hannaneh",
-    "negar",
-    "zohre",
-    "darya",
-    "ainaz",
-    "dandelox",
-    "elaheh",
-    "hanna",
-    "kiana",
-    "marjan",
-    "mobina",
-    "mohana",
-    "setayesh",
-    "tiam",
-    "yalda"
+    "hannaneh"
   ],
   "status": "technical-revision",
   "ownerApprovalTransferred": false,
@@ -45,24 +31,7 @@
       "tests/js/HeliaRunnerFit.test.js",
       "tests/test_character_generation_gate.py",
       "tools/qa/check_helia_family.mjs",
-      "tools/qa/check_runner_pose.mjs",
-      "tools/cast/check-practice.mjs"
+      "tools/qa/check_runner_pose.mjs"
     ]
-  },
-  "sheets": {
-    "negar": "e5ee8a40750ccdf68a66c8ef02a6992b59e4891332722baae82c3e08d44a6b6c",
-    "zohre": "ee79a5c190d33edef550ad2912896f863086cf98340942621e25f527281c3e36",
-    "darya": "28f39d8f60b32a549b71f0f61df51300ff138d30e8d6c59fa58bc331d907abba",
-    "ainaz": "86878c8b1d38c72f8469d7a7a974e395c6062d8f0fc7ef4a9ce80c7cde685825",
-    "dandelox": "524e94ed50a5a60b27ef8de62042682e1f2154d7df74f3a73b77136eb85042ec",
-    "elaheh": "c549ac43de12410384e29df8b43ab60a74b309aae45a851245b95cbf1aa35135",
-    "hanna": "88d21145d48013790ef4d720841b6e524b57aac5a6ce87ae0e47073c3d810be0",
-    "kiana": "272e7bfa5937b3539fe5607a3fd44c75d5e872f7ba9f00c12d58704eb7e5b0d4",
-    "marjan": "645ae55e5f9b4cf8377c0cbd5e9a2548bc28e23f3ca54b678eb43d2ab9caf93a",
-    "mobina": "65a3a8390dbefa53130e56a8b292ee678df1c1a64479cdb53c3bd775eb1ef162",
-    "mohana": "55c9b9f12eeb3d06d82fc8efee33d9a24cb0d8ff363be5e55263f0a35f3e3e65",
-    "setayesh": "531e1d58658a5dc99ae07f0b75722499ac4fa9ca8e59a2fdee679f4cfdab9237",
-    "tiam": "cf81ace395a39c3738ac0de38ca96ca999060ae910af4766606054072610e184",
-    "yalda": "64f2e1eabc9c4ae8ab73cb17ed5d235979025f1e3c5932550da41e6cd18a05ae"
   }
 }

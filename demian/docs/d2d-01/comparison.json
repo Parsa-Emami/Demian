@@ -16,12 +16,6 @@
       "maxPositionDelta": 0.13336262164689397
     },
     {
-      "name": "mojtaba-landscape",
-      "frames": 120,
-      "videoSha256": "9163e0ee9429087b5c84f3099cb4cc3d57191561038c35fd9ff4cad5312a1748",
-      "maxPositionDelta": 0.11338080349041886
-    },
-    {
       "name": "dino-run",
       "frames": 92,
       "videoSha256": "4353f9d32d077d7076647458a421e104c8c45af409c602b1868865c70980f531",

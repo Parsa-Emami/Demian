@@ -1,3 +1,4 @@
+import { LEAD, RELEASE_CAST } from '../ReleaseCast.js';
 import { MOTION_CHARACTERS } from '../motion/MasterMotionLibrary.js';
 import playableHumanAnimation from '../../../../game/playable-human-animation-v1.json' with { type: 'json' };
 import { practiceCharactersFor } from './PracticeCharacterRoster.js';
@@ -9,7 +10,7 @@ import { practiceCharactersFor } from './PracticeCharacterRoster.js';
  * Full Game Rebuild Master Pack's non-negotiable directive:
  *
  *   - Every character has a `production_status` of either
- *     `gold_standard_production` for the shipped V14 characters.
+ *     `gold_standard_production` for the shipped characters.
  *   - The active/default character resolution, roster ordering, and any
  *     "new character onboarding" flow should read from this registry
  *     rather than from ad hoc hardcoded arrays.
@@ -52,8 +53,8 @@ export function isHeliaFinalPreview() {
  */
 const EMBEDDED_ROSTER_SNAPSHOT = Object.freeze({
     manifestVersion: 'v4',
-    productionCharacter: 'darya',
-    characters: Object.freeze(MOTION_CHARACTERS.map(entry => Object.freeze({
+    productionCharacter: LEAD,
+    characters: Object.freeze(MOTION_CHARACTERS.filter(entry => RELEASE_CAST.includes(entry.slug)).map(entry => Object.freeze({
         slug: entry.slug, displayName: entry.displayName,
         productionStatus: 'gold_standard_production', isDefaultActive: entry.defaultActive,
         packVersion: entry.packVersion, motionFamily: entry.family,
@@ -82,7 +83,7 @@ function slugsWithStatus(status) {
 /** Reference-driven characters with installed production assets. */
 export const PRODUCTION_CHARACTER_SLUGS = slugsWithStatus(PRODUCTION_STATUS.GOLD_STANDARD);
 
-/** Reserved for future manifests; no legacy characters are playable in V14. */
+/** Reserved for future manifests; no legacy characters are playable. */
 export const LEGACY_CHARACTER_SLUGS = slugsWithStatus(PRODUCTION_STATUS.LEGACY_PENDING);
 
 /** All builtin character slugs known to the manifest, production first. */
@@ -112,7 +113,7 @@ export const BUILTIN_CHARACTER_LABELS = Object.freeze(Object.fromEntries(
 /** The slug that should be treated as the default/active character absent any other signal. */
 export const DEFAULT_ACTIVE_SLUG = EMBEDDED_ROSTER_SNAPSHOT.characters.find((c) => c.isDefaultActive)?.slug
     ?? PRODUCTION_CHARACTER_SLUGS[0]
-    ?? 'darya';
+    ?? LEAD;
 
 export function characterManifestEntry(slug, practiceRoster) {
     const normalized = String(slug ?? '').trim().toLowerCase();
@@ -158,7 +159,7 @@ export async function loadRosterManifest(baseUrl = globalThis.document?.baseURI)
         if (!response.ok) throw new Error(`Character manifest request failed (${response.status}).`);
         const json = await response.json();
         if (!Array.isArray(json?.characters)) throw new Error('Character manifest is missing "characters".');
-        return { ...json, characters: json.characters.filter(entry => ALL_MANIFEST_SLUGS.includes(entry?.slug)) };
+        return { ...json, productionCharacter: LEAD, characters: json.characters.filter(entry => ALL_MANIFEST_SLUGS.includes(entry?.slug)) };
     } catch {
         if (!practiceCharactersFor().length) return EMBEDDED_ROSTER_SNAPSHOT;
         return { ...EMBEDDED_ROSTER_SNAPSHOT, characters: ALL_MANIFEST_SLUGS.map(slug => characterManifestEntry(slug)) };

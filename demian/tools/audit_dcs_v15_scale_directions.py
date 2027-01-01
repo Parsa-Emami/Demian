@@ -12,7 +12,7 @@ ASSETS = ROOT / "public" / "assets" / "characters"
 DIRECTIONS = ("s", "sw", "w", "nw", "n", "ne", "e", "se")
 VARIANTS = ("lite", "runtime", "detail", "compact", "mobile", "desktop")
 STATES = ("idle", "walk", "run", "takeoff", "jump", "fall", "land", "slide", "turn", "celebrate")
-TARGETS = ("darya", "setayesh", "negar", "mobina", "arsal")
+TARGETS = ('helia',)
 
 
 def median(values):
@@ -94,12 +94,12 @@ def inspect(slug, variant, version):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--characters", nargs="+")
+    parser.add_argument("--characters", nargs="+", choices=TARGETS)
     parser.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
-    parser.add_argument("--version", type=int, choices=(14, 15), default=14)
+    parser.add_argument("--version", type=int, choices=(15,), default=15)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    slugs = args.characters or (["darya", "arsal"] if args.version == 15 else TARGETS)
+    slugs = args.characters or TARGETS
     results = [inspect(slug, variant, args.version) for slug in slugs for variant in args.variants]
     report = {
         "status": "measurement_only",

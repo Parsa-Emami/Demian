@@ -21,7 +21,7 @@ final class RetentionReportTest extends TestCase
         $player->forceFill(['created_at' => '2026-11-01 21:00:00'])->save();
         foreach (['verified', 'started'] as $status) DB::table('arcade_runs')->insert([
             'id' => (string) Str::uuid(), 'player_id' => $player->id, 'request_id' => (string) Str::uuid(),
-            'game_id' => 'dino-run', 'rules_version' => 'fixture', 'character_slug' => 'darya',
+            'game_id' => 'dino-run', 'rules_version' => 'fixture', 'character_slug' => 'helia',
             'seed' => 1, 'track_width' => 420, 'status' => $status,
             'started_at' => $status === 'verified' ? '2026-11-02 21:00:00' : '2026-11-08 21:00:00',
             'expires_at' => '2026-11-09 23:00:00', 'created_at' => now(), 'updated_at' => now(),

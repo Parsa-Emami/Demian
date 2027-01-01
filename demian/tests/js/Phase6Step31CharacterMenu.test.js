@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { characterRosterSlugs } from '../../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import MenuCharacterRoster from '../../resources/js/game/characters/MenuCharacterRoster.js';
 import CharacterPreviewRenderer, {
     resolvePreviewFrameName,
@@ -10,7 +11,7 @@ import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/j
 test('all shipped roster portraits and paired atlases are present for phone and desktop presentation', () => {
     const base = new URL('../../public/assets/characters/', import.meta.url);
     const manifest = JSON.parse(readFileSync(new URL('character-manifest-v4.json', base), 'utf8'));
-    assert.deepEqual(manifest.characters.map(item => item.slug), [...BUILTIN_CHARACTER_SLUGS]);
+    assert.deepEqual(manifest.characters.map(item => item.slug), characterRosterSlugs(true));
     for (const { slug, pack_version: version } of manifest.characters) {
         assert.equal(version, characterPackVersion(slug), slug);
         for (const path of [
@@ -26,7 +27,7 @@ test('all shipped roster portraits and paired atlases are present for phone and 
 test('menu roster shows all characters and persists a valid selection without booting Open World', async () => {
     const events = [];
     const visuals = {
-        activeSlug: 'darya',
+        activeSlug: 'helia',
         setActiveSlug(slug) { this.activeSlug = slug; },
     };
     const menu = new MenuCharacterRoster({
@@ -34,33 +35,15 @@ test('menu roster shows all characters and persists a valid selection without bo
         visualService: visuals,
     });
     assert.equal(menu.characters.length, BUILTIN_CHARACTER_SLUGS.length);
-    assert.equal(menu.activeRecord.slug, 'darya');
-    const tiamPosition = menu.characters.findIndex(record => record.slug === 'tiam');
-    assert.equal(menu.characters[tiamPosition + 1]?.slug, 'helia');
-    const elahehPosition = menu.characters.findIndex(record => record.slug === 'elaheh');
-    assert.equal(menu.characters[elahehPosition + 1]?.slug, 'marjan');
-    const zohrePosition = menu.characters.findIndex(record => record.slug === 'zohre');
-    assert.equal(menu.characters[zohrePosition - 1]?.slug, 'mohana');
-    assert.equal(menu.characters[zohrePosition + 1]?.slug, 'kiana');
-    const arsalPosition = menu.characters.findIndex(record => record.slug === 'arsal');
-    assert.equal(menu.characters[arsalPosition + 1]?.slug, 'sadro');
-    const negarPosition = menu.characters.findIndex(record => record.slug === 'negar');
-    assert.equal(menu.characters[negarPosition - 1]?.slug, 'mobina');
-    assert.equal(menu.characters[negarPosition + 1]?.slug, 'dandelox');
-    const chosen = await menu.select('builtin-negar');
-    assert.equal(chosen.slug, 'negar');
-    assert.equal(menu.activeRecord.slug, 'negar');
+    assert.equal(menu.activeRecord.slug, 'helia');
+    const chosen = await menu.select('builtin-helia');
+    assert.equal(chosen.slug, 'helia');
+    assert.equal(menu.activeRecord.slug, 'helia');
     assert.equal(menu.characters.filter(record => record.is_active).length, 1);
     assert.equal(events[0][0], 'characters:changed');
     assert.equal(events[1][0], 'character:selected');
     await assert.rejects(menu.select('builtin-fake'), /وجود ندارد/);
-    assert.equal(visuals.activeSlug, 'negar');
-    for (const slug of ['helia', 'sadro', 'mojtaba', 'mobina', 'elaheh', 'marjan', 'mohana', 'zohre', 'kiana', 'yalda', 'mori']) {
-        assert.equal((await menu.select(`builtin-${slug}`)).slug, slug);
-        assert.equal(menu.activeRecord.slug, slug);
-        assert.equal(visuals.activeSlug, slug);
-    }
-    assert.throws(() => menu.create(), /Open World/);
+    assert.equal(visuals.activeSlug, 'helia');
 });
 
 test('a frontal frame takes priority over profile side views when no poster exists', () => {
@@ -112,8 +95,8 @@ test('a missing or corrupt poster renders the real atlas artwork instead of init
             }),
         });
         await renderer.render(canvas, {
-            slug: 'darya',
-            name: 'Darya',
+            slug: 'helia',
+            name: 'Helia',
             preview_url: 'https://example.test/missing.png',
             atlas_url: 'https://example.test/atlas.json',
             sprite_url: 'https://example.test/valid.png',

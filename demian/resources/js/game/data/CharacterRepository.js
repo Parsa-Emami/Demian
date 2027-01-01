@@ -4,7 +4,7 @@ import {
     characterProductionStatus,
     isProductionReady,
 } from '../characters/manifests/CharacterManifestRegistry.js';
-import { BUILTIN_CHARACTER_SLUGS, isRetiredCharacter } from '../characters/CharacterVisualContract.js';
+import { BUILTIN_CHARACTER_SLUGS } from '../characters/CharacterVisualContract.js';
 
 const REQUEST_TIMEOUT_MS = 4500;
 
@@ -16,8 +16,7 @@ export default class CharacterRepository {
 
     async list() {
         const response = await this.request(this.baseUrl);
-        return response.data.filter(({ slug, is_builtin: builtin }) =>
-            !isRetiredCharacter(slug) && (!builtin || BUILTIN_CHARACTER_SLUGS.includes(slug)));
+        return response.data.filter(({ slug }) => BUILTIN_CHARACTER_SLUGS.includes(slug));
     }
 
     /**

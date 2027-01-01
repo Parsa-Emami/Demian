@@ -21,18 +21,8 @@ final class WeeklyContentCatalog
   },
   "crittersPacks": 1000,
   "runnerCast": [
-    "uzudi",
-    "amirreza",
-    "darya",
-    "setayesh",
-    "negar",
-    "tiam",
-    "hanna",
-    "ainaz",
-    "arsal",
-    "iman",
-    "amin",
-    "hossein"
+    "helia",
+    "hannaneh"
   ],
   "rushStationReach": 3.25,
   "shiftCards": {

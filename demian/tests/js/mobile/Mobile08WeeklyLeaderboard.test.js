@@ -90,7 +90,7 @@ test('failed ranked replay persists across reload, retries once and clears only 
     const ranked = { run_id: '00000000-0000-4000-8000-000000000001', mode: 'ranked' };
     const response = await first.finish(ranked, { score: 25 }, {
         valid: true, payload: () => ({ ticks: 100, transitions: [{ tick: 0, mask: 0 }] }),
-    }, 'darya');
+    }, 'helia');
     assert.equal(response.status, 'pending');
     assert.ok(first.pending);
     const calls = [];
@@ -120,7 +120,7 @@ test('persisted replay cannot be reused by a different identity or replaced when
     storage.setItem(first.identityKey, JSON.stringify(first.identity));
     first.savePending({ id: '00000000-0000-4000-8000-000000000001', player_id: 'p1',
         body: { ticks: 10, transitions: [{ tick: 0, mask: 0 }] } });
-    const practice = await first.start({ width: 420, character: 'darya' });
+    const practice = await first.start({ width: 420, character: 'helia' });
     assert.equal(practice.mode, 'practice');
     assert.equal(first.pending.player_id, 'p1');
     storage.setItem(first.identityKey, JSON.stringify({ player_id: 'p2', token: 'two' }));

@@ -8,8 +8,7 @@ import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
-    DARYA_SELECTION_PORTRAIT,
-    characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles, pishiAssetPath,
+    characterAssetDirectory, characterPackVersion, dinoRunCharacterFiles,
 } from '../resources/js/game/characters/CharacterVisualContract.js';
 import { characterManifestEntry, characterRosterSlugs } from '../resources/js/game/characters/manifests/CharacterManifestRegistry.js';
 import {
@@ -123,7 +122,7 @@ export function splitOfflineModules(viteManifest = {}) {
 }
 
 export function buildOfflinePackManifest({
-    release, entry, releaseId, viteManifest = null, daryaPreview = false, practiceRoster = false, releaseRoster = null,
+    release, entry, releaseId, viteManifest = null, practiceRoster = false, releaseRoster = null,
 } = {}) {
     if (!release || !entry?.file || !/^[a-f0-9]{16}$/.test(releaseId ?? '')) {
         throw new Error('A built release and 16-character release hash are required.');
@@ -173,7 +172,7 @@ export function buildOfflinePackManifest({
     // Keep the installed offline pack at the authored gameplay floor.
     const roster = releaseRoster ?? characterRosterSlugs(practiceRoster);
     for (const slug of roster) {
-        const version = characterPackVersion(slug, daryaPreview, practiceRoster);
+        const version = characterPackVersion(slug, false, practiceRoster);
         const character = characterManifestEntry(slug, practiceRoster);
         const variant = character.minimumGameplayVariant ?? 'lite';
         if (character.selectionPortrait) corePaths.push(character.selectionPortrait, character.assetManifest);
@@ -213,19 +212,19 @@ export function buildOfflinePackManifest({
         ? Object.entries(caspian.art).filter(([id]) => !Object.hasOwn(caspian.characters, id))
             .map(([, row]) => row.path).concat(roster.flatMap(id => caspian.classic[id] ? [caspian.classic[id].path] : [])) : [];
     const extras = {
-        'open-world': [...smallTiles, ...(roster.includes('darya') ? [pishiAssetPath('atlas.json', daryaPreview), pishiAssetPath('pishi.webp', daryaPreview)] : []),
+        'open-world': [...smallTiles,
             ...Object.values(GARDEN_ART), ...Object.values(FOYER_ART), ...Object.values(SALON_ART)],
         'dino-run': [
             ...arcadeArt,
             'assets/environments/demian-fbx/floorplan.webp',
-            ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, daryaPreview, practiceRoster) ?? {})),
+            ...roster.flatMap(slug => Object.values(dinoRunCharacterFiles(slug, false, practiceRoster) ?? {})),
         ],
         'after-hours': furnished,
         'cafe-rush': furnished,
-        'cafe-critters': [...smallTiles, SALON_ART.skyline, ...(roster.includes('darya') ? [pishiAssetPath('portrait.webp', daryaPreview)] : [])],
+        'cafe-critters': [...smallTiles, SALON_ART.skyline],
         'coffee-crash': ['assets/environments/demian-fbx/floorplan.webp'],
         'cafe-drift': [],
-        [BOSS_ARENA_ID]: [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['lite'], ['helia','arsal','darya'].filter(slug=>roster.includes(slug) && (!starlight || slug !== 'helia'))),
+        [BOSS_ARENA_ID]: [...Object.values(BOSS_ARENA_ART), ...combatReferencePaths(['lite'], ['helia'].filter(slug=>roster.includes(slug) && (!starlight || slug !== 'helia'))),
             ...(starlight ? [...starlightFiles('combat', 'lite'), ...starlightFiles('jump', 'lite')] : [])],
     };
     const coreBytes = core.reduce((sum, asset) => sum + asset.bytes, 0);

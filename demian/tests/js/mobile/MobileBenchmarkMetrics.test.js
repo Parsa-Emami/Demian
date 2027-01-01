@@ -55,13 +55,13 @@ describe('Mobile-01 benchmark measurement contract', () => {
         try {
             mkdirSync(join(root, 'assets/characters'), { recursive: true });
             writeFileSync(join(root, 'index.html'), '1234');
-            writeFileSync(join(root, 'assets/characters/darya.png'), '123456789');
+            writeFileSync(join(root, 'assets/characters/helia.png'), '123456789');
             writeFileSync(join(root, 'assets/characters/iman.png'), '12345');
             const result = inventoryRelease(root);
             assert.equal(result.fileCount, 3);
             assert.equal(result.totalBytes, 18);
             assert.equal(result.byExtension['.png'], 14);
-            assert.equal(result.largestFiles[0].name, 'assets/characters/darya.png');
+            assert.equal(result.largestFiles[0].name, 'assets/characters/helia.png');
         } finally {
             rmSync(root, { recursive: true, force: true });
         }

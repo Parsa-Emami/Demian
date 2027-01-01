@@ -147,11 +147,12 @@
     filter: drop-shadow(0 6px 6px #29120f80);
 }
 
-.manager-shell :is([data-selected-slug="helia"], [data-selected-slug="hannaneh"], [data-selected-slug="arsal"], [data-selected-slug="mojtaba"]) .character-selection__stage img { height: 98%; }
+.manager-shell :is([data-selected-slug="helia"], [data-selected-slug="hannaneh"]) .character-selection__stage img { height: 98%; }
 
 .manager-shell [data-character-list].character-portrait-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 174px));
+    justify-content: center;
     grid-auto-flow: row;
     grid-template-rows: none;
     margin: 0;
@@ -165,16 +166,6 @@
 
 .manager-shell [data-character-list].character-portrait-grid:has(> :only-child) {
     grid-template-columns: minmax(112px, 174px);
-    justify-content: center;
-}
-
-.manager-shell [data-character-list].character-portrait-grid:has(> :nth-child(2):last-child) {
-    grid-template-columns: repeat(2, minmax(0, 174px));
-    justify-content: center;
-}
-
-.manager-shell [data-character-list].character-portrait-grid:has(> :nth-child(3):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 174px));
     justify-content: center;
 }
 
@@ -263,11 +254,27 @@
     }
 }
 
+@media (min-width: 540px) and (max-width: 719px) and (orientation: landscape) {
+    .manager-shell[data-shell-screen="cafe-menu"] .manager-sidebar { width: 96vw; }
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection {
+        grid-template-columns: 1.2fr 1fr;
+        align-items: center;
+    }
+    .manager-shell .character-selection__hero { grid-area: 1 / 2; }
+    .manager-shell .character-selection__caption strong { font-size: 1.25rem; }
+    .manager-shell .character-selection__caption small { display: none; }
+}
+
 @media (min-width: 720px) {
+    .manager-shell[data-shell-screen="cafe-menu"] .manager-sidebar__scroll {
+        height: auto;
+        max-height: inherit;
+    }
     .manager-shell[data-manager-shell][data-shell-screen="cafe-menu"][data-sidebar-state="expanded"] .manager-sidebar {
         inset: 50% auto auto 50%;
         width: min(94vw, 864px);
-        height: min(90dvh, 720px);
+        height: auto;
+        max-height: 88dvh;
         border-radius: 26px;
         transform: translate(-50%, -50%);
     }
@@ -281,15 +288,15 @@
 
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection {
         grid-template-columns: 1.2fr 1fr;
-        align-items: start;
+        align-items: center;
         gap: 22px;
     }
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero:not([hidden]) {
         position: sticky;
-        top: 72px;
+        top: 0;
         grid-area: 1 / 2;
         grid-template: minmax(0, 1fr) auto / 100%;
-        height: min(90dvh - 100px, 620px);
+        height: clamp(150px, 88dvh - 150px, 355px);
         background: radial-gradient(ellipse at 50% 35%, #f2bf75, #764424 48%, #2c1b15 85%);
     }
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero::before {
@@ -300,12 +307,12 @@
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__stage img { height: 100%; }
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__caption {
         justify-items: center;
-        padding: 2dvh 12px 4dvh;
+        padding: 8px 12px 15px;
         width: 100%;
         text-align: center;
     }
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__caption span { justify-self: center; }
-    .manager-shell[data-shell-screen="cafe-menu"] :is([data-selected-slug="helia"], [data-selected-slug="hannaneh"], [data-selected-slug="arsal"], [data-selected-slug="mojtaba"]) img {
+    .manager-shell[data-shell-screen="cafe-menu"] :is([data-selected-slug="helia"], [data-selected-slug="hannaneh"]) img {
         mask-image: linear-gradient(black 88%, transparent);
     }
 }
@@ -330,10 +337,6 @@
         padding: 4px 9px;
     }
     .manager-shell .shift-hud .game-readout__details > summary { padding-inline: 8px; }
-}
-
-@media (max-width: 365px) {
-    .manager-shell [data-character-list].character-portrait-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .manager-shell .helia-view:not([hidden]), .helia-orbit button {
@@ -421,41 +424,6 @@
 .helia-orbit button:disabled { opacity: .46; cursor: default; }
 .helia-orbit :focus-visible, .helia-view:focus-visible { outline: 2px solid #ffdfa3; outline-offset: -3px; }
 
-.manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero[data-selected-slug="arsal"]:not([hidden]) {
-    background: radial-gradient(ellipse at 32% 54%, #eeba7c, #88484a 48%, #2c1c2a 92%);
-}
-/* Let the three-card picker fit its content. The full gallery needs its own scroll area. */
-.manager-shell[data-shell-screen="cafe-menu"][data-sidebar-state="expanded"] .manager-sidebar:has([data-cast-entry]) {
-    height: auto;
-    max-height: 88dvh;
-}
-.manager-shell[data-shell-screen="cafe-menu"] .manager-sidebar:has([data-cast-entry]) .manager-sidebar__scroll {
-    height: auto;
-    max-height: inherit;
-}
-@media (min-width: 540px) and (max-width: 719px) and (orientation: landscape) {
-    .manager-shell[data-shell-screen="cafe-menu"] .manager-sidebar:has([data-cast-entry]) { width: 96vw; }
-    .manager-shell[data-shell-screen="cafe-menu"] [data-cast-entry] + .character-selection {
-        grid-template-columns: 1.2fr 1fr;
-        align-items: center;
-    }
-    .manager-shell [data-cast-entry] + .character-selection .character-selection__hero { grid-area: 1 / 2; }
-    .manager-shell [data-cast-entry] + .character-selection .character-selection__caption strong { font-size: 1.25rem; }
-    .manager-shell [data-cast-entry] + .character-selection .character-selection__caption small { display: none; }
-}
-@media (min-width: 720px) {
-    .manager-shell[data-shell-screen="cafe-menu"] [data-cast-entry] + .character-selection { align-items: center; }
-    .manager-shell[data-shell-screen="cafe-menu"] [data-cast-entry] + .character-selection .character-selection__hero:not([hidden]) {
-        height: clamp(150px, 88dvh - 150px, 355px);
-        top: 0;
-    }
-    .manager-shell[data-shell-screen="cafe-menu"] [data-cast-entry] + .character-selection .character-selection__caption {
-        padding-block: 8px 15px;
-    }
-    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero[data-selected-slug="arsal"]:not([hidden]) {
-        background: radial-gradient(ellipse at 50% 35%, #f3c487, #844247 48%, #241c2b 85%);
-    }
-}
 @media (min-width: 720px) and (max-height: 520px) {
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero:not([hidden]) {
         grid-template: 100% / 50% 50%;

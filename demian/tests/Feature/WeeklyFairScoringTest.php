@@ -127,7 +127,7 @@ final class WeeklyFairScoringTest extends TestCase
         DB::table('arcade_runs')->insert([
             'id' => $run, 'player_id' => $player, 'request_id' => (string) Str::uuid(),
             'game_id' => $game, 'rules_version' => $version,
-            'character_slug' => 'darya', 'seed' => 13, 'track_width' => 420,
+            'character_slug' => 'helia', 'seed' => 13, 'track_width' => 420,
             'status' => 'verified', 'score' => $score, 'ticks' => 600, 'passed' => 1,
             'replay_hash' => hash('sha256', $run), 'started_at' => $started,
             'expires_at' => CarbonImmutable::parse($at, 'UTC')->addHour()->toDateTimeString(),

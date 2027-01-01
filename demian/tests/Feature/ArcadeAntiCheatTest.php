@@ -46,7 +46,7 @@ final class ArcadeAntiCheatTest extends TestCase
         return ArcadeRun::query()->create([
             'player_id'=>$player->id,'request_id'=>(string) Str::uuid(),
             'game_id'=>$game,'rules_version'=>'anticheat-test-version',
-            'character_slug'=>'darya','seed'=>7,'track_width'=>420,
+            'character_slug'=>'helia','seed'=>7,'track_width'=>420,
             'status'=>$status,'score'=>$score,'ticks'=>1000,'passed'=>1,
             'replay_hash'=>$replayHash,
             'started_at'=>now()->subMinutes(1),

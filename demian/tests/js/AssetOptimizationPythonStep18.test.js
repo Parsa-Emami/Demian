@@ -20,26 +20,26 @@ test('Step 18: production WebP transcode is lossless, atomic for a release and a
     }
     const root = mkdtempSync(join(tmpdir(), 'demian-step18-'));
     try {
-        const slug = 'darya';
+        const slug = 'helia';
         const dir = join(root, 'assets', 'characters', slug);
         mkdirSync(dir, { recursive: true });
         writeFileSync(join(root, 'characters.json'),
             JSON.stringify({ data: [{ slug }] }));
         mkdirSync(join(dir, 'manifests'), { recursive: true });
         const legacyManifest = join(dir, 'manifests', 'character_manifest_v4.json');
-        const activeManifest = join(dir, 'manifests', 'character_manifest_v4-v14.json');
+        const activeManifest = join(dir, 'manifests', 'character_manifest_v4-v16.json');
         const legacy = JSON.stringify({ character_key: slug, pack_version: 13 });
         writeFileSync(legacyManifest, legacy);
         writeFileSync(join(root, 'assets', 'characters', 'character-manifest-v4.json'),
-            JSON.stringify({ characters: [{ slug, manifest: `${slug}/manifests/character_manifest_v4-v14.json` }] }));
+            JSON.stringify({ characters: [{ slug, manifest: `${slug}/manifests/character_manifest_v4-v16.json` }] }));
         writeFileSync(activeManifest,
             JSON.stringify({ character_key: slug, runtime: { atlas_targets: {
-                lite: { image: '../darya-spritesheet-v14-lite.png' },
-                runtime: { image: '../darya-spritesheet-v14-runtime.png' },
-                detail: { image: '../darya-spritesheet-v14-detail.png' },
+                lite: { image: '../helia-spritesheet-v16-lite.png' },
+                runtime: { image: '../helia-spritesheet-v16-runtime.png' },
+                detail: { image: '../helia-spritesheet-v16-detail.png' },
             } } }));
         for (const variant of ['lite', 'runtime', 'detail']) {
-            const prefix = slug + '-spritesheet-v14-' + variant;
+            const prefix = slug + '-spritesheet-v16-' + variant;
             const png = join(dir, prefix + '.png');
             // An RGBA image with complex transparency and stable visible RGB
             // exercises exact=True: do not assume a lossy WebP visual match.
@@ -47,7 +47,7 @@ test('Step 18: production WebP transcode is lossless, atomic for a release and a
                 "from PIL import Image; import sys; img=Image.new('RGBA',(256,256),(20,120,220,128)); img = img.quantize() if sys.argv[2] == 'lite' else img; img.save(sys.argv[1])", png, variant,
             ], { encoding: 'utf8' });
             assert.equal(create.status, 0, create.stderr);
-            writeFileSync(join(dir, slug + '-atlas-v14-' + variant + '.json'),
+            writeFileSync(join(dir, slug + '-atlas-v16-' + variant + '.json'),
                 JSON.stringify({ meta: { image: prefix + '.png',
                     size: { w: 256, h: 256 },
                     imageRevision: '0'.repeat(64) },
@@ -64,11 +64,11 @@ test('Step 18: production WebP transcode is lossless, atomic for a release and a
         assert.equal(report.inputBytes - report.outputBytes, report.savedBytes);
         assert.equal(readFileSync(legacyManifest, 'utf8'), legacy);
         for (const variant of ['lite', 'runtime', 'detail']) {
-            const base = slug + '-spritesheet-v14-' + variant;
+            const base = slug + '-spritesheet-v16-' + variant;
             assert.equal(existsSync(join(dir, base + '.png')), false);
             const webp = readFileSync(join(dir, base + '.webp'));
             const atlas = JSON.parse(readFileSync(join(dir, slug +
-                '-atlas-v14-' + variant + '.json'), 'utf8'));
+                '-atlas-v16-' + variant + '.json'), 'utf8'));
             assert.equal(atlas.meta.image, base + '.webp');
             assert.equal(atlas.meta.imageRevision,
                 createHash('sha256').update(webp).digest('hex'));

@@ -71,7 +71,7 @@ test('Guard, charge, attack and round end reveal Helia. Walking and jumping do n
 
 test('Old recordings and other fighters keep their original rules, Helia replays bind the character', () => {
     for (const version of [LEGACY_COMBAT_RULES_VERSION, COMBAT_RULES_VERSION]) {
-        for (const character of ['helia', 'darya']) {
+        for (const character of ['helia', 'hannaneh']) {
             const original = new CombatSimulation({ version, character, seed: 32 });
             original.step(INPUT.dodge);
             assert.equal(original.invisible, false);
@@ -89,7 +89,7 @@ test('Old recordings and other fighters keep their original rules, Helia replays
     const replay = { version: model.version, seed: model.seed, difficulty: model.difficultyId,
         character: 'helia', ticks: model.tick, runs };
     assert.deepEqual(recomputeCombatResult(replay), model.result());
-    for (const character of [undefined, 'darya']) {
+    for (const character of [undefined, 'hannaneh']) {
         assert.throws(() => parseCombatReplay({ ...replay, character }), /character/);
         assert.throws(() => new CombatSimulation({ ...replay, character }), /requires Helia/);
     }

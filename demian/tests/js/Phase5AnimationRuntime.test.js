@@ -8,7 +8,7 @@ import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/j
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
 const frames = (n, prefix = 'f') => Array.from({ length: n }, (_, i) => prefix + i);
-const atlas = (n = 8, slug = 'darya') => ({
+const atlas = (n = 8, slug = 'helia') => ({
     meta: { slug }, animations: {
         idle: { frames: frames(n), fps: 8, loop: true },
         run: { frames: frames(n), fps: 16, cycleCount: 2, loop: true },
@@ -105,7 +105,7 @@ test('all shipped lite and runtime atlas upgrades keep phase without changing ch
 });
 
 test('position-only teleport and malformed presentation time cannot create artificial walking', () => {
-    const avatar = new CanvasCharacterAvatar({ slug: 'darya', atlas: atlas(), image: {} });
+    const avatar = new CanvasCharacterAvatar({ slug: 'helia', atlas: atlas(), image: {} });
     avatar.sync({ position: { x: 0, z: 0 } }, .016);
     avatar.sync({ position: { x: 50, z: 0 } }, .016);
     assert.equal(avatar.state, 'idle');

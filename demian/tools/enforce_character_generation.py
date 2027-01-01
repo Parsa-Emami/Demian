@@ -9,6 +9,7 @@ from approved_helia import HEADINGS, verify_approved
 from audit_playable_human_animation import audit_atlas, atlas_path, digest, read_json
 from character_sheet_review import REVIEWS, SLUG, SURFACES, sheet_targets, verify_sheet
 from classic_pair_standard import anchor_signature, check_textures, read_standard, verify_pair
+from validate_character_inventory import validate_inventory
 from validate_character_scene_evidence import validate_scene_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,47 +93,6 @@ def check_acceptance(root, record, policy, profiles):
             if item.get('physical') is not True or not all(isinstance(item.get(key), str) and item[key].strip()
                                                           for key in ('model', 'os', 'browser')):
                 raise ValueError(f'{gate}: physical device model, OS and browser required')
-
-
-def check_owner_activation(root, seal_path, record, policy):
-    authorization = policy.get('ownerArtActivation', {}).get(record['character'])
-    if authorization is None:
-        return False
-    path = checked_path(root, authorization['record'])
-    if digest(path) != authorization['sha256']:
-        raise ValueError('owner art activation record digest mismatch')
-    approval = read_json(path)
-    if (approval['character'] != record['character'] or approval['artRevision'] != record['artRevision']
-            or approval['reviewSealSha256'] != digest(seal_path) or approval['scope'] != 'visual-pack-all-modes'
-            or approval['status'] != 'owner-authorized' or not approval['owner'].strip()
-            or set(approval['outstandingEvidence']) != {'independentArt', 'androidPhysical', 'iosPhysical', 'sceneMotion'}):
-        raise ValueError('owner authorization must match the exact reviewed pack and outstanding art checks')
-    if record.get('status') != 'practice-candidate':
-        raise ValueError('owner authorization requires the sealed structural review record')
-    verified = {}
-    for kind in ('browser', 'loadingBudget'):
-        evidence = approval['evidence'][kind]
-        report_path = checked_path(root, evidence['path'])
-        if digest(report_path) != evidence['sha256']:
-            raise ValueError(f'{kind}: owner authorization evidence digest mismatch')
-        verified[kind] = read_json(report_path)
-    browser, budget = verified['browser'], verified['loadingBudget']
-    if (browser.get('status') != 'passed' or browser.get('character') != record['character']
-            or browser.get('candidateRevision') != record['artRevision']
-            or browser.get('sourceCommit') != approval['sourceCommit'] or browser.get('releaseId') != approval['releaseId']):
-        raise ValueError('matching browser gameplay evidence required')
-    viewports = {view['width']: view for view in browser['viewports']}
-    if (set(viewports) != {390, 1440}
-            or any(len(set(view['games'])) != 8 or not view['selectedViaUi'] or view['failures'] for view in viewports.values())
-            or viewports[390]['offlineRunner']['textureRevision'] != record['profiles']['runner']['imageSha256']
-            or viewports[390]['offlineWorld']['variant'] != 'runtime'):
-        raise ValueError('game matrix and offline Negar evidence required')
-    samples = budget['candidate']
-    if (budget.get('status') != 'passed' or {sample['profile'] for sample in samples} != {'phone', 'desktop'}
-            or any(sample['slug'] != record['character'] or sample['passed'] is not True
-                   or not 0 < sample['durationMs'] <= 3000 for sample in samples)):
-        raise ValueError('Negar requires phone and desktop results within the three-second budget')
-    return True
 
 
 def check_world_locomotion(atlas, report, policy, contract):
@@ -240,11 +200,6 @@ def validate(root, slug, row, policy, contract, pack_directory='', *, new_motion
                         raise ValueError(f'{slug}/{profile}: incompatible subject anchors')
                     anchors = profile_anchors
     if row or manifest.get('activation', {}).get('enabled') is True:
-        if row and check_owner_activation(root, seal_path, record, policy):
-            if manifest.get('activation') != {'enabled': True, 'scope': 'all-modes', 'basis': 'owner-authorized-art-release'}:
-                raise ValueError(f'{slug}: missing explicit owner activation on the visual manifest')
-            print(f'{slug}: verified seven-profile structural gate; exact pack authorized by owner')
-            return 'owner-authorized'
         check_acceptance(root, record, policy, profiles)
         scene_path = checked_path(root, record['gates']['sceneMotion']['evidence'])
         validate_scene_evidence(read_json(scene_path), record['sourceCommit'], record['releaseId'], audited)
@@ -280,6 +235,7 @@ def main():
     if not SHA.fullmatch(args.base):
         parser.error('trusted full base SHA required')
     policy, contract = read_json(POLICY_PATH), read_json(CONTRACT_PATH)
+    validate_inventory(ROOT)
     decision = verify_approved(ROOT, policy)
     verify_pair(ROOT)
     if (policy['reference']['contract'] != contract['id']
@@ -305,23 +261,7 @@ def main():
         if not SLUG.fullmatch(slug):
             raise ValueError('invalid sheet review slug')
         row = current.get(slug)
-        legacy_practice = (slug in policy.get('practiceCandidates', ()) and row is not None
-                           and slug in previous and signature(row) == signature(previous[slug])
-                           and signature(row) == policy['legacyRegistry'].get(slug))
-        pack_directory = ''
-        if legacy_practice:
-            definition = read_json(ROOT / 'resources/game' / f'{slug}-practice.json')
-            pack_directory = definition.get('packDirectory', '')
-            if pack_directory not in ('', 'practice-v16'):
-                raise ValueError(f'{slug}: invalid Practice pack directory')
-            prefix = f'{ASSETS}{slug}/'
-            changed_legacy = [path for path in paths if path.startswith(prefix)
-                              and not (path.startswith(prefix + pack_directory + '/') if pack_directory
-                                       else re.search(r'(?:[-_]v16(?:[-.]|$)|/dino-run-v16/)', path))]
-            if changed_legacy:
-                raise ValueError(f'{slug}: Practice rebuild changed the legacy source pack: {changed_legacy}')
-        validate(ROOT, slug, None if legacy_practice else row, policy, contract, pack_directory,
-                 new_motion=slug in reviews, decision=decision)
+        validate(ROOT, slug, row, policy, contract, new_motion=slug in reviews, decision=decision)
     print(f'Helia {decision["version"]} owner reference and {policy["spriteReference"]["version"]} sprite standard verified, '
           f'{len(reviews)} sheet reviews, '
           f'{len(targets | reviews)} structural checks. Existing packs receive no new approvals.')

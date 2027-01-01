@@ -18,7 +18,7 @@ export default class RolePlayRenderer extends CafeGameRenderer2D {
             { key: 'player', actorId: 'player', player: true, index: 0 },
             ...this.map.npcs.map((npc, index) => ({
                 key: `npc:${npc.id}`,
-                actorId: npc.id,
+                actorId: 'staff',
                 player: false,
                 index,
             })),

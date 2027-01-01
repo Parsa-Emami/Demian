@@ -34,116 +34,115 @@
     "maxAdjacentCenterChangeRatio": 0.12
   },
   "packs": {
-    "14": {
-      "logicalFrames": 672,
-      "clips": {
-        "idle": {
-          "frames": 40,
-          "fps": 24,
-          "loop": true
-        },
-        "walk": {
-          "frames": 64,
-          "fps": 72,
-          "loop": true
-        },
-        "run": {
-          "frames": 80,
-          "fps": 96,
-          "loop": true
-        },
-        "sprint": {
-          "frames": 80,
-          "fps": 112,
-          "loop": true
-        },
-        "takeoff": {
-          "frames": 12,
-          "fps": 72,
-          "loop": false,
-          "range": [
-            12,
-            24
-          ]
-        },
-        "jump": {
-          "frames": 8,
-          "fps": 32,
-          "loop": false,
-          "range": [
-            24,
-            32
-          ]
-        },
-        "fall": {
-          "frames": 11,
-          "fps": 44,
-          "loop": false,
-          "range": [
-            32,
-            43
-          ]
-        },
-        "land": {
-          "frames": 24,
-          "fps": 150,
-          "loop": false
-        },
-        "slide": {
-          "frames": 64,
-          "fps": 80,
-          "loop": true
-        },
-        "crouch": {
-          "frames": 1,
-          "fps": 1,
-          "loop": false
+    "16": {
+      "logicalFrames": 891,
+      "detailFrameSize": 111,
+      "logicalFramesByCharacter": {
+        "helia": 891,
+        "hannaneh": 3458
+      },
+      "detailFrameSizeByCharacter": {
+        "helia": 111,
+        "hannaneh": 128
+      },
+      "clipsByCharacter": {
+        "hannaneh": {
+          "idle": {
+            "frames": 8,
+            "fps": 8,
+            "loop": true
+          },
+          "walk": {
+            "frames": 32,
+            "fps": 36,
+            "loop": true
+          },
+          "run": {
+            "frames": 32,
+            "fps": 52,
+            "loop": true
+          },
+          "sprint": {
+            "frames": 32,
+            "fps": 60,
+            "loop": true
+          },
+          "takeoff": {
+            "frames": 6,
+            "fps": 36,
+            "loop": false
+          },
+          "jump": {
+            "frames": 8,
+            "fps": 32,
+            "loop": false
+          },
+          "fall": {
+            "frames": 8,
+            "fps": 32,
+            "loop": false
+          },
+          "land": {
+            "frames": 8,
+            "fps": 50,
+            "loop": false
+          },
+          "slide": {
+            "frames": 8,
+            "fps": 18,
+            "loop": false
+          },
+          "crawl": {
+            "frames": 8,
+            "fps": 16,
+            "loop": true
+          },
+          "crouch": {
+            "frames": 6,
+            "fps": 6,
+            "loop": false
+          }
         }
-      }
-    },
-    "15": {
-      "logicalFrames": 286,
-      "logicalFramesByCharacter": { "arsal": 430, "darya": 438, "uzudi": 430, "helia": 434 },
-      "legacyLogicalFramesByCharacter": { "darya": [294, 430], "helia": [432] },
+      },
       "clips": {
         "idle": {
-          "frames": 4,
-          "fps": 4,
+          "frames": 8,
+          "fps": 8,
           "loop": true
         },
         "walk": {
-          "frames": 12,
-          "fps": 13.5,
+          "frames": 16,
+          "fps": 18,
           "loop": true
         },
         "run": {
-          "frames": 12,
-          "fps": 19.5,
+          "frames": 16,
+          "fps": 26,
           "loop": true
         },
         "sprint": {
-          "frames": 12,
-          "fps": 22.5,
+          "frames": 16,
+          "fps": 30,
           "loop": true
         },
         "takeoff": {
-          "frames": 2,
-          "fps": 12,
+          "frames": 5,
+          "fps": 30,
           "loop": false
         },
         "jump": {
-          "frames": 3,
-          "fps": 12,
+          "frames": 6,
+          "fps": 24,
           "loop": false
         },
         "fall": {
-          "frames": 3,
-          "fps": 12,
+          "frames": 6,
+          "fps": 24,
           "loop": false
         },
         "land": {
-          "frames": 4,
-          "fps": 25,
+          "frames": 7,
+          "fps": 43.75,
           "loop": false
         },
         "slide": {
@@ -152,64 +151,15 @@
           "loop": false
         },
         "crawl": {
-          "frames": 4,
-          "fps": 8,
+          "frames": 8,
+          "fps": 16,
           "loop": true
         },
         "crouch": {
-          "frames": 1,
-          "fps": 1,
+          "frames": 4,
+          "fps": 4,
           "loop": false
         }
-      }
-    },
-    "16": {
-      "logicalFrames": 789,
-      "detailFrameSize": 108,
-      "logicalFramesByCharacter": { "helia": 891, "zohre": 256 },
-      "detailFrameSizeByCharacter": { "helia": 111, "zohre": 128 },
-      "clipsByCharacter": {
-        "helia": {
-          "idle": {"frames": 8, "fps": 8, "loop": true},
-          "walk": {"frames": 16, "fps": 18, "loop": true},
-          "run": {"frames": 16, "fps": 26, "loop": true},
-          "sprint": {"frames": 16, "fps": 30, "loop": true},
-          "takeoff": {"frames": 5, "fps": 30, "loop": false},
-          "jump": {"frames": 6, "fps": 24, "loop": false},
-          "fall": {"frames": 6, "fps": 24, "loop": false},
-          "land": {"frames": 7, "fps": 43.75, "loop": false},
-          "slide": {"frames": 4, "fps": 9, "loop": false},
-          "crawl": {"frames": 8, "fps": 16, "loop": true},
-          "crouch": {"frames": 4, "fps": 4, "loop": false}
-        },
-        "zohre": {
-          "idle": {"frames": 1, "fps": 1, "loop": true},
-          "walk": {"frames": 8, "fps": 9.0, "loop": true},
-          "run": {"frames": 8, "fps": 9.6, "loop": true},
-          "sprint": {"frames": 8, "fps": 11.2, "loop": true},
-          "takeoff": {"frames": 4, "fps": 24.0, "loop": false},
-          "jump": {"frames": 4, "fps": 16.0, "loop": false},
-          "fall": {"frames": 4, "fps": 16.0, "loop": false},
-          "land": {"frames": 5, "fps": 31.25, "loop": false},
-          "slide": {"frames": 8, "fps": 10.0, "loop": true},
-          "crawl": {"frames": 4, "fps": 8, "loop": true},
-          "crouch": {"frames": 1, "fps": 1, "loop": false},
-          "crawl-idle": {"frames": 1, "fps": 1, "loop": false},
-          "dash": {"frames": 3, "fps": 14, "loop": false}
-        }
-      },
-      "clips": {
-        "idle": { "frames": 4, "fps": 4, "loop": true },
-        "walk": { "frames": 16, "fps": 18, "loop": true },
-        "run": { "frames": 16, "fps": 26, "loop": true },
-        "sprint": { "frames": 16, "fps": 30, "loop": true },
-        "takeoff": { "frames": 2, "fps": 12, "loop": false },
-        "jump": { "frames": 3, "fps": 12, "loop": false },
-        "fall": { "frames": 3, "fps": 12, "loop": false },
-        "land": { "frames": 4, "fps": 25, "loop": false },
-        "slide": { "frames": 4, "fps": 9, "loop": false },
-        "crawl": { "frames": 4, "fps": 8, "loop": true },
-        "crouch": { "frames": 1, "fps": 1, "loop": false }
       }
     }
   }

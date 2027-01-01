@@ -2,12 +2,8 @@
   "version": "demian-character-standard-v2",
   "families": {
     "female-base-v1": {
-      "reference": "darya",
-      "referencePackVersion": 15
-    },
-    "male-base-v1": {
-      "reference": "arsal",
-      "referencePackVersion": 15
+      "reference": "helia",
+      "referencePackVersion": 16
     }
   },
   "canonicalRig": {
@@ -71,24 +67,6 @@
     "gaitHeightRatioDelta": 0.18
   },
   "characters": {
-    "darya": {
-      "family": "female-base-v1",
-      "landmarks": [
-        112,
-        104,
-        122,
-        63,
-        53,
-        161
-      ],
-      "accessories": [
-        "pishi"
-      ],
-      "standingHeightRatios": {
-        "world": 0.70139,
-        "sideView": 0.70139
-      }
-    },
     "helia": {
       "family": "female-base-v1",
       "visualComparisonReference": null,
@@ -112,370 +90,25 @@
         }
       }
     },
-    "setayesh": {
+    "hannaneh": {
       "family": "female-base-v1",
+      "selectionPortrait": "assets/characters/hannaneh/hannaneh-selection-v16.png",
       "landmarks": [
-        112,
-        114,
-        134,
-        60,
-        56,
-        169
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.69444,
-        "sideView": 0.70139
-      }
-    },
-    "uzudi": {
-      "family": "male-base-v1",
-      "landmarks": [
-        109,
-        88,
-        112,
-        68,
-        43,
-        142
-      ],
-      "accessories": [
-        "wings"
-      ],
-      "standingHeightRatios": {
-        "world": 0.74653,
-        "sideView": 0.70139
-      }
-    },
-    "tiam": {
-      "family": "female-base-v1",
-      "landmarks": [
-        109,
-        99,
-        119,
-        73,
-        54,
-        159
-      ],
-      "accessories": [
-        "homayoun"
-      ],
-      "standingHeightRatios": {
-        "world": 0.70139,
-        "sideView": 0.70139
-      }
-    },
-    "elaheh": {
-      "family": "female-base-v1",
-      "landmarks": [
-        113,
-        99,
-        122,
-        62,
-        47,
-        158
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.72917,
-        "sideView": 0.70833
-      }
-    },
-    "marjan": {
-      "family": "female-base-v1",
-      "landmarks": [
-        113,
-        93,
-        111,
-        70,
-        55,
-        145
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.69444,
-        "sideView": 0.69444
-      }
-    },
-    "mohana": {
-      "family": "female-base-v1",
-      "landmarks": [
-        110,
-        99,
-        117,
-        71,
-        55,
-        149
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.70833,
-        "sideView": 0.70486
-      }
-    },
-    "zohre": {
-      "family": "female-base-v1",
-      "landmarks": [
-        112,
-        100,
-        118,
-        73,
-        57,
-        149
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.70139,
-        "sideView": 0.70139
-      }
-    },
-    "kiana": {
-      "family": "female-base-v1",
-      "landmarks": [
-        110,
-        90,
         106,
-        74,
-        53,
-        142
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.71528,
-        "sideView": 0.71875
-      }
-    },
-    "amirreza": {
-      "family": "male-base-v1",
-      "landmarks": [
-        111,
-        100,
-        123,
-        79,
-        59,
-        143
-      ],
-      "accessories": [
-        "wings"
-      ],
-      "standingHeightRatios": {
-        "world": 0.68056,
-        "sideView": 0.70139
-      }
-    },
-    "hanna": {
-      "family": "female-base-v1",
-      "landmarks": [
-        111,
-        92,
-        109,
-        73,
-        55,
-        149
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.69444,
-        "sideView": 0.70139
-      }
-    },
-    "ainaz": {
-      "family": "female-base-v1",
-      "landmarks": [
-        113,
-        91,
-        110,
-        78,
-        50,
-        150
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.72917,
-        "sideView": 0.70139
-      }
-    },
-    "arsal": {
-      "family": "male-base-v1",
-      "landmarks": [
-        112,
-        97,
-        118,
-        79,
-        52,
-        145
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.70139,
-        "sideView": 0.70139
-      }
-    },
-    "sadro": {
-      "family": "male-base-v1",
-      "landmarks": [
-        112,
-        96,
-        116,
-        75,
-        50,
-        149
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.72222,
-        "sideView": 0.70833
-      }
-    },
-    "mojtaba": {
-      "family": "male-base-v1",
-      "landmarks": [
-        112,
-        100,
-        123,
-        79,
-        56,
-        146
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.69792,
-        "sideView": 0.70139
-      }
-    },
-    "mobina": {
-      "family": "female-base-v1",
-      "landmarks": [
-        113,
-        96,
-        117,
-        68,
-        52,
-        153
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.70833,
-        "sideView": 0.70833
-      }
-    },
-    "negar": {
-      "family": "female-base-v1",
-      "landmarks": [
-        115,
-        101,
-        122,
-        60,
-        52,
-        153
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.71528,
-        "sideView": 0.70833
-      }
-    },
-    "dandelox": {
-      "family": "female-base-v1",
-      "landmarks": [
-        111,
-        94,
-        113,
-        72,
-        55,
-        144
-      ],
-      "accessories": [
-        "black-cat"
-      ],
-      "standingHeightRatios": {
-        "world": 0.70833,
-        "sideView": 0.70833
-      }
-    },
-    "iman": {
-      "family": "male-base-v1",
-      "landmarks": [
-        112,
-        101,
-        126,
-        76,
-        55,
-        146
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.70486,
-        "sideView": 0.70139
-      }
-    },
-    "amin": {
-      "family": "male-base-v1",
-      "landmarks": [
-        112,
-        104,
-        129,
-        78,
-        61,
-        145
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.67708,
-        "sideView": 0.70139
-      }
-    },
-    "hossein": {
-      "family": "male-base-v1",
-      "landmarks": [
-        119,
-        107,
-        129,
-        77,
-        60,
-        146
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.68056,
-        "sideView": 0.70139
-      }
-    },
-    "yalda": {
-      "family": "female-base-v1",
-      "landmarks": [
-        113,
+        28,
+        43,
         86,
-        109,
-        63,
-        42,
-        151
+        4,
+        136
       ],
       "accessories": [],
       "standingHeightRatios": {
-        "world": 0.74653,
-        "sideView": 0.74653
-      }
-    },
-    "mori": {
-      "family": "male-base-v1",
-      "landmarks": [
-        112,
-        95,
-        116,
-        80,
-        54,
-        144
-      ],
-      "accessories": [],
-      "standingHeightRatios": {
-        "world": 0.70833,
-        "sideView": 0.70833
+        "world": 0.7,
+        "sideView": 0.7
       }
     }
   },
   "packVersions": [
-    14,
-    15,
     16
   ]
 }

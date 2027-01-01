@@ -18,7 +18,7 @@ function coffeeReplay(model) {
 }
 const fixtures = weeks.map(week => {
     const seed = 76453 + week * 101;
-    const character = week % 2 === 1 ? 'amirreza' : 'darya';
+    const character = week % 2 === 1 ? 'hannaneh' : 'helia';
     const profile = runnerWeek(RUNNER_CONFIG, week, character);
     const runner = new DinoRunModel({ seed, width: 420 });
     runner.reset({ seed, width: 420, profile });

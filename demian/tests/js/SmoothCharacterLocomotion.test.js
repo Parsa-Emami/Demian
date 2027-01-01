@@ -14,7 +14,7 @@ import { INPUT_CONTEXTS } from '../../resources/js/game/input/InputContexts.js';
 import rc1 from '../../resources/game/playable-human-animation-v1.json' with { type: 'json' };
 import heliaProfile from '../../sources/helia-v16-rebuild/v16.6.json' with { type: 'json' };
 
-const read = (slug, variant = 'runtime', version = 14) => JSON.parse(readFileSync(resolve(import.meta.dirname,
+const read = (slug, variant = 'runtime', version = 16) => JSON.parse(readFileSync(resolve(import.meta.dirname,
     `../../public/assets/characters/${slug}/${slug}-atlas-v${version}-${variant}.json`), 'utf8'));
 const close = (a, b, label = '') => assert.ok(Math.abs(a - b) < 1e-8, `${label}: ${a} != ${b}`);
 
@@ -34,7 +34,7 @@ test('travelled-distance gait has the same phase at 30, 60 and 120 Hz on every i
 });
 
 test('slower travel advances fewer limb poses and a blocked step holds its exact supporting-foot phase', () => {
-    const data = read('tiam'), a = new FrameAnimator(data); a.play('run');
+    const data = read('helia'), a = new FrameAnimator(data); a.play('run');
     advanceCharacterAnimation(a,{state:'run',movementSpeed:3,travelledDistance:.6,deltaTime:.2});
     close(a.locomotionPhase,.1);
     const frame = a.currentFrameName(), fraction=a.frameProgress();
@@ -44,7 +44,7 @@ test('slower travel advances fewer limb poses and a blocked step holds its exact
     close(a.locomotionPhase,.3);
 });
 
-test('walk/run/sprint switches preserve fractional foot phase even in Tiam two-cycle clips', () => {
+test('walk/run/sprint switches preserve fractional foot phase across clips', () => {
     for (const slug of BUILTIN_CHARACTER_SLUGS) {
         const a = new FrameAnimator(read(slug, 'runtime', characterPackVersion(slug)));a.play('walk');
         advanceCharacterAnimation(a,{state:'walk',movementSpeed:3.4,deltaTime:.23});
@@ -71,7 +71,7 @@ test('walk/run/sprint switches preserve fractional foot phase even in Tiam two-c
 });
 
 test('a stopped actor is not animated as walking after a teleport and threshold noise does not alternate gaits', () => {
-    const avatar = new CanvasCharacterAvatar({slug:'uzudi',atlas:read('uzudi'),image:{}});
+    const avatar = new CanvasCharacterAvatar({slug:'helia',atlas:read('helia'),image:{}});
     avatar.sync({speed:0,position:{x:0,z:0}},.016);
     avatar.sync({speed:0,position:{x:50,z:0}},.016);assert.equal(avatar.state,'idle');
     assert.equal(groundLocomotionState(4.6,'walk'),'walk');
@@ -80,10 +80,10 @@ test('a stopped actor is not animated as walking after a teleport and threshold 
     assert.equal(groundLocomotionState(4,'run'),'walk');
 });
 
-test('AmirReza and Uzudi share the complete movement model and denser runtime limb sampling', () => {
+test('Helia and Hannaneh share the complete movement model and denser runtime limb sampling', () => {
     for (const variant of ['desktop','mobile','compact','runtime','lite']) {
-        assert.deepEqual(read('amirreza',variant).motion.locomotionProfile,read('uzudi',variant).motion.locomotionProfile);
-        assert.deepEqual(read('amirreza',variant).motion.locomotionProfile.strideLengths,CHARACTER_STRIDE_LENGTHS);
+        assert.deepEqual(read('hannaneh',variant).motion.locomotionProfile,read('helia',variant).motion.locomotionProfile);
+        assert.deepEqual(read('hannaneh',variant).motion.locomotionProfile.strideLengths, { ...CHARACTER_STRIDE_LENGTHS, crawl: 1.35 });
     }
     for (const slug of BUILTIN_CHARACTER_SLUGS) for (const variant of ['runtime','lite']) {
         const version = characterPackVersion(slug);
@@ -141,7 +141,7 @@ test('image revision replaces an old cache key while preserving asset queries an
 });
 
 test('the actual pack loader requests the sprite revision paired with the freshly fetched atlas', async () => {
-    const atlas=read('uzudi','runtime',characterPackVersion('uzudi')),originalFetch=globalThis.fetch;
+    const atlas=read('helia','runtime',characterPackVersion('helia')),originalFetch=globalThis.fetch;
     let fetched,loaded;
     globalThis.fetch=async(url,options)=>{fetched={url,options};return {ok:true,json:async()=>atlas};};
     try {
@@ -150,7 +150,7 @@ test('the actual pack loader requests the sprite revision paired with the freshl
             loaded=url;
             return {naturalWidth:atlas.meta.size.w,naturalHeight:atlas.meta.size.h};
         };
-        const pack=await service.loadPair('uzudi','runtime');
+        const pack=await service.loadPair('helia','runtime');
         assert.equal(fetched.options.cache,'no-cache');
         assert.equal(new URL(loaded,'https://demian.test').searchParams.get('sprite_rev'),atlas.meta.imageRevision);
         assert.equal(pack.spriteUrl,loaded);

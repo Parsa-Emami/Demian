@@ -110,7 +110,7 @@ export function advanceCharacterAnimation(animator, {
     if (profile && animator.animation?.loop !== false && Number.isFinite(movementSpeed)
         && ['walk', 'tiptoe', 'crawl', 'run', 'sprint', 'skid'].includes(state)) {
         // One phase follows travelled distance, surviving walk/run/sprint changes
-        // and the two authored cycles in Tiam's run. Stopped feet do not flutter.
+        // and authored multi-cycle runs. Stopped feet do not flutter.
         if (previousState && !sharesLocomotionPhase(previousState, state) && previousState !== 'skid') {
             animator.locomotionPhase = Math.round(animator.locomotionPhase * 2) / 2;
         }

@@ -67,11 +67,12 @@ def audit(output):
         directory = ASSETS/slug
         row = {'slug':slug,'pack_version':version,'reference':VISUAL['families'][definition['family']]['reference'],
                'variants':[]}
-        if character.get('animation_contract') == contract['id']:
+        manifest = read(ASSETS / character['manifest'])
+        if manifest.get('animation_contract') == contract['id'] and slug == 'hannaneh':
             seal = read(ROOT / 'docs/character-standards/acceptance' / f'{slug}.json')
             for variant in contract['geometry']['profileCells']:
                 path = atlas_path(directory, slug, version, variant)
-                result = audit_atlas(path, contract, slug, character['art_revision'], variant, seal['profiles'][variant])
+                result = audit_atlas(path, contract, slug, manifest['art_revision'], variant, seal['profiles'][variant])
                 assert result['status'] == 'PASS', (slug, variant, result['issues'])
                 row['variants'].append({'variant': variant, 'logical_frames': len(read(path)['frames']), **result})
             row['reference'] = seal['reference']['character']

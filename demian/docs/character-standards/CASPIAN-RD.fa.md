@@ -42,7 +42,7 @@
 
 ## ۱۶. درس شخصیت‌ها
 
-مطالعهٔ بصری و [گفت‌وگوی Xbox](https://news.xbox.com/en-us/podcast/deep-dive-into-expedition-33-official-xbox-podcast/) — Lune برای آرامش نگاه در میان عناصر و Stain، Sciel برای ریتم داس، قوس و Foretell، Maelle برای شمشیرزنی و تغییر Offensive، Defensive و Virtuose، Verso برای وزن بدن و بازیابی، Gustave برای مفصل مکانیکی و Monoco برای تفاوت گونه‌ها مفیدند. چهره یا دارایی آنان وارد بازی نشود. برای شناوری نمونهٔ h=h0+A sin(2πft+φ) را با شتاب و تغییر جهت ترکیب کن. این فرمول پیشنهادی است. برای مجتبی بال و انرژی، برای بن توزیع وزن، برای شنل برخورد و برای خرگوش مسیریابی مستقل را بسنج.
+مطالعهٔ بصری و [گفت‌وگوی Xbox](https://news.xbox.com/en-us/podcast/deep-dive-into-expedition-33-official-xbox-podcast/) — Lune برای آرامش نگاه در میان عناصر و Stain، Sciel برای ریتم داس، قوس و Foretell، Maelle برای شمشیرزنی و تغییر Offensive، Defensive و Virtuose، Verso برای وزن بدن و بازیابی، Gustave برای مفصل مکانیکی و Monoco برای تفاوت گونه‌ها مفیدند. چهره یا دارایی آنان وارد بازی نشود. برای شناوری نمونهٔ h=h0+A sin(2πft+φ) را با شتاب و تغییر جهت ترکیب کن. این فرمول پیشنهادی است. نور و حرکت لباس را در هر دو نما با شیت هلیا و حنانه بسنج.
 
 ## ۱۷–۱۹. رندر و کارگردانی
 

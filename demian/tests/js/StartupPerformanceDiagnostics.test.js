@@ -9,7 +9,7 @@ test('resource totals omit URLs, headers, auth and query strings', () => {
     const rows = [
         { name: 'https://demiancafe.ir/build/assets/app-hash.js?token=secret', initiatorType: 'script',
             transferSize: 500, encodedBodySize: 420, decodedBodySize: 1000, duration: 12 },
-        { name: 'https://demiancafe.ir/assets/characters/darya/sprites.webp?user=123',
+        { name: 'https://demiancafe.ir/assets/characters/helia/sprites.webp?user=123',
             initiatorType: 'img', transferSize: 0, duration: 32 },
         { name: 'https://demiancafe.ir/api/v1/arcade?token=secret',
             initiatorType: 'fetch', transferSize: 300, duration: 40 },
@@ -22,7 +22,7 @@ test('resource totals omit URLs, headers, auth and query strings', () => {
     assert.equal(report.byCategory.sprite.transferSizeZero, 1);
     assert.equal(report.capturedResources, 3);
     assert.equal(JSON.stringify(report).includes('secret'), false);
-    assert.equal(JSON.stringify(report).includes('darya'), false);
+    assert.equal(JSON.stringify(report).includes('helia'), false);
 });
 
 test('opt-in game stages and image decode are isolated, bounded and measurable', () => {

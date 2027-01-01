@@ -2,39 +2,29 @@ import assert from 'node:assert/strict';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { evaluateDeviceQaTargets } from '../../resources/js/game/performance/DeviceQaTargets.js';
-import { createHash } from 'node:crypto';
 import { displayStats } from './ensemble-display.mjs';
 import { benchmarks, pair } from '../cast/lock.mjs';
-import { subjects } from '../cast/released-subjects.mjs';
 import { practiceRoutes } from './verify-route.mjs';
 
-export const roster = [...pair, ...subjects].map(row => row.slug);
+export const roster = pair.map(row => row.slug);
 export const activeMs = 30_000;
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const fixed = n => n.toFixed(2);
 
 export function buildAt(root) {
     const { version, sourceCommit, releaseId, releaseStatus } = read(join(root, 'release-version.json'));
-    const ensemble = read(join(root, 'ensemble.json'));
     assert.equal(releaseStatus, 'built');
     assert.match(sourceCommit, /^[0-9a-f]{40}$/);
     assert.match(releaseId, /^[0-9a-f]{16}$/);
-    assert.ok(ensemble.practice === true && ensemble.ranked === false);
-    assert.equal(ensemble.release, releaseId);
-    assert.equal(ensemble.version, version);
-    assert.equal(new Set(roster).size, 29);
-    assert.deepEqual(ensemble.skins, subjects.map(({ slug, sheetSha256, stripSha256 }) => ({ slug, sheetSha256, stripSha256 })));
+    assert.deepEqual(read(join(root, 'characters.json')).data.map(row => row.slug), roster);
+    assert.equal(new Set(roster).size, 2);
     benchmarks(root);
-    for (const { slug, stripSha256 } of subjects) {
-        const texture = readFileSync(join(root, 'ensemble', slug + '.webp'));
-        assert.equal(createHash('sha256').update(texture).digest('hex'), stripSha256, 'Unreviewed strip for ' + slug);
-    }
     return { version, sourceCommit, releaseId };
 }
 
 export function scoreLook(run, game, look, build) {
     const { report, cadence, samples } = run;
-    const rig = look === 'hannaneh' ? 'hannaneh' : 'helia';
+    const rig = look;
     assert.ok(roster.includes(look) && practiceRoutes.includes(game));
     assert.equal(run.look, look);
     assert.equal(run.game, game);
@@ -68,7 +58,6 @@ export function scoreLook(run, game, look, build) {
     assert.ok(samples.length > 1 && samples.every(s => s.game === game && s.look === look && s.rig === rig && s.character === rig));
     const last = samples.at(-1);
     assert.ok(last.activeMs >= activeMs && last.activeMs <= report.activeGameplayMs + .01);
-    if (look !== rig) assert.ok(last.draws > 0, 'Missing selected look');
     if (game === 'dino-run') {
         assert.ok(last.runningSeconds >= activeMs / 1000 && samples.some(s => s.passed > 0), 'Incomplete runner route');
     } else if (game === 'open-world') {

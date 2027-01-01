@@ -49,7 +49,7 @@ final class CouponIssuanceTest extends TestCase
             DB::table('arcade_runs')->insert([
                 'id' => $id, 'player_id' => $player['player_id'],
                 'request_id' => (string) Str::uuid(), 'game_id' => 'dino-run',
-                'rules_version' => 'cafe-runner-v2', 'character_slug' => 'darya',
+                'rules_version' => 'cafe-runner-v2', 'character_slug' => 'helia',
                 'seed' => 123, 'track_width' => 420, 'status' => 'verified',
                 'score' => 1000 - $i * 10, 'ticks' => 120, 'passed' => 1,
                 'replay_hash' => hash('sha256', $id),

@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { PRACTICE_CHARACTERS } from '../../resources/js/game/characters/manifests/PracticeCharacterRoster.js';
 import CharacterPreviewRenderer from '../../resources/js/ui/CharacterPreviewRenderer.js';
 import { PORTRAIT_STANDARD, PORTRAIT_LANDMARKS, resolvePortraitFrame } from '../../resources/js/ui/CharacterPortraitStandard.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../../resources/game/character-motion.json', import.meta.url), 'utf8'));
 
 test('every current roster character has an explicit portrait calibration and a square poster', () => {
-    assert.deepEqual(Object.keys(PORTRAIT_LANDMARKS).sort(), manifest.characters.map(c => c.slug).sort());
+    assert.deepEqual(Object.keys(PORTRAIT_LANDMARKS).sort(), [...manifest.characters, ...PRACTICE_CHARACTERS].map(c => c.slug).sort());
     for (const { slug, packVersion } of manifest.characters) {
         const png = readFileSync(new URL(`../../public/assets/characters/${slug}/${slug}-preview-v${packVersion}.png`, import.meta.url));
         assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', slug);
@@ -18,6 +19,13 @@ test('every current roster character has an explicit portrait calibration and a 
 
 test('all crops preserve head bounds, aspect ratio, face scale and common eye alignment', () => {
     for (const [slug, [ex, ey, chin, left, top, right]] of Object.entries(PORTRAIT_LANDMARKS)) {
+        const portrait = PRACTICE_CHARACTERS.find(character => character.slug === slug)?.selectionPortrait;
+        if (portrait) {
+            const png = readFileSync(new URL('../../public/' + portrait, import.meta.url));
+            assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', slug);
+            assert.equal(png.readUInt32BE(16), png.readUInt32BE(20), slug);
+            continue;
+        }
         const f = resolvePortraitFrame(slug, 224, 224);
         assert.ok(f, slug);
         assert.equal(f.w, f.h, slug);
@@ -32,21 +40,24 @@ test('all crops preserve head bounds, aspect ratio, face scale and common eye al
 });
 
 test('unknown, invalid or non-square art is not assigned a guessed crop', () => {
-    for (const [slug, w, h] of [['unknown', 224, 224], ['toString', 224, 224], ['darya', 0, 0], ['darya', 224, 200], ['darya', Infinity, Infinity]]) {
+    for (const [slug, w, h] of [['unknown', 224, 224], ['toString', 224, 224], ['helia', 0, 0], ['helia', 224, 200], ['helia', Infinity, Infinity]]) {
         assert.equal(resolvePortraitFrame(slug, w, h), null);
     }
 });
 
-test('renderer applies calibrated crops only to portrait cards, not regular previews', async () => {
+test('renderer applies calibrated crops only to portrait cards, not regular previews', async t => {
+    const before = globalThis.Image;
+    globalThis.Image = class { async decode() { throw Error('offline'); } };
+    t.after(() => { if (before) globalThis.Image = before; else delete globalThis.Image; });
     const calls = [];
     const ctx = { clearRect() {}, drawImage(...args) { calls.push(args); } };
     const canvas = { dataset: {}, clientWidth: 112, clientHeight: 112, width: 112, height: 112,
         setAttribute() {}, getContext: () => ctx };
     const renderer = new CharacterPreviewRenderer();
     renderer.loadImage = async () => ({ naturalWidth: 224, naturalHeight: 224 });
-    const record = { slug: 'darya', preview_url: 'https://example.test/poster.png' };
+    const record = { slug: 'helia', preview_url: 'https://example.test/poster.png' };
     await renderer.render(canvas, { ...record, portrait: true });
-    const f = resolvePortraitFrame('darya', 224, 224);
+    const f = resolvePortraitFrame('helia', 224, 224);
     assert.deepEqual(calls[0].slice(1, 5), [f.x, f.y, f.w, f.h]);
     assert.equal(canvas.dataset.previewState, 'ready');
     assert.equal(canvas.dataset.portraitStandard, 'v2');

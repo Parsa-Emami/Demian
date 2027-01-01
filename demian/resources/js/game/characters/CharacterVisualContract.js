@@ -24,53 +24,18 @@ export {
     isProductionReady,
 };
 
-export const CHARACTER_PACK_VERSION = 6;
+export const CHARACTER_PACK_VERSION = 16;
 
-// Per-character pack version overrides. This lets a single character move to
-// a newer/higher-fidelity asset pack (e.g. an HD re-sample built by
-// tools/build_hd_character_pack.py) independently, without bumping every
-// other built-in character to a version whose files don't exist yet.
-// Add a slug here once its vN pack has been generated and validated
-// (npm run validate:character-art / audit_character_sprite_packs.py); until
-// then every character keeps resolving to CHARACTER_PACK_VERSION as before.
-export const CHARACTER_PACK_VERSION_OVERRIDES = Object.freeze({
-    ainaz: 14,
-    amirreza: 14,
-    amin: 14,
-    hanna: 14,
-    hossein: 14,
-    iman: 14,
-    parsa: 9,
-    setayesh: 14,
-    tiam: 14,
-});
-
-export const DARYA_ART_REVISION = '16.3';
-export const DARYA_ART_PREVIEW = `<meta name="demian-darya-preview" content="${DARYA_ART_REVISION}">`;
-export const DARYA_PREVIEW_MANIFEST = `darya/manifests/character_manifest_v4-v${DARYA_ART_REVISION}.json`;
-export const DARYA_SELECTION_PORTRAIT = 'assets/characters/darya/darya-selection-v16.png';
-
-export function isDaryaArtPreview() {
-    return globalThis.document?.querySelector?.('meta[name="demian-darya-preview"]')?.content === DARYA_ART_REVISION;
-}
-
-export function pishiAssetPath(name, daryaPreview = isDaryaArtPreview()) {
-    return 'assets/companions/' + (daryaPreview ? 'pishi-v16' : 'pishi') + '/' + name;
-}
-
-export function characterPackVersion(slug, daryaPreview = isDaryaArtPreview(), practiceRoster) {
+export function characterPackVersion(slug, _preview = false, practiceRoster) {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
-    if (normalizedSlug === 'darya' && daryaPreview === true) return 16;
-    return characterManifestEntry(normalizedSlug, practiceRoster)?.packVersion
-        ?? CHARACTER_PACK_VERSION_OVERRIDES[normalizedSlug] ?? CHARACTER_PACK_VERSION;
+    return characterManifestEntry(normalizedSlug, practiceRoster)?.packVersion ?? CHARACTER_PACK_VERSION;
 }
 
 // Only installed, validated packs are playable. Future slots are not roster entries.
 export const BUILTIN_CHARACTER_SLUGS = ALL_MANIFEST_SLUGS;
 // Retired save/API entries must never re-enter the playable roster.
-export const RETIRED_CHARACTER_SLUGS = Object.freeze(['ronak']);
 export function isRetiredCharacter(slug) {
-    return RETIRED_CHARACTER_SLUGS.includes(String(slug ?? '').trim().toLowerCase());
+    return !BUILTIN_CHARACTER_SLUGS.includes(String(slug ?? '').trim().toLowerCase());
 }
 export const CHARACTER_SPRITE_VARIANTS = Object.freeze([
     'detail',
@@ -118,15 +83,17 @@ export function normalizeSpriteVariant(variant = 'mobile') {
 }
 
 export function characterAssetDirectory(slug, practiceRoster) {
-    const pack = characterManifestEntry(slug, practiceRoster)?.packDirectory;
-    return `assets/characters/${slug}/${pack ? pack + '/' : ''}`;
+    const entry = characterManifestEntry(slug, practiceRoster);
+    if (!entry) throw new RangeError('Unknown character pack');
+    const pack = entry.packDirectory;
+    return `assets/characters/${entry.slug}/${pack ? pack + '/' : ''}`;
 }
 
 export function characterAssetRelativePath(slug, variant = 'mobile', type = 'sprite',
-    daryaPreview = isDaryaArtPreview(), practiceRoster) {
+    _preview = false, practiceRoster) {
     const normalizedSlug = String(slug ?? '').trim().toLowerCase();
     const normalizedVariant = normalizeSpriteVariant(variant);
-    const packVersion = characterPackVersion(normalizedSlug, daryaPreview, practiceRoster);
+    const packVersion = characterPackVersion(normalizedSlug, _preview, practiceRoster);
     const format = characterManifestEntry(normalizedSlug, practiceRoster)?.spriteFormat ?? 'png';
     const filename = type === 'atlas'
         ? `${normalizedSlug}-atlas-v${packVersion}-${normalizedVariant}.json`
@@ -159,22 +126,18 @@ export function builtinCharacterAssetPair(slug, variant = 'mobile', baseUrl = gl
     });
 }
 
-export const DINO_RUN_CHARACTER_SLUGS = Object.freeze([
-    'darya', 'uzudi', 'helia', ...(characterPackVersion('zohre') >= 16 ? ['zohre'] : []),
-]);
+export const DINO_RUN_CHARACTER_SLUGS = BUILTIN_CHARACTER_SLUGS;
 
-export function dinoRunCharacterFiles(slug, daryaPreview = isDaryaArtPreview(), practiceRoster) {
-    const contracted = characterManifestEntry(slug, practiceRoster)?.animationContract === playableHumanAnimation.id;
-    if (!contracted && !DINO_RUN_CHARACTER_SLUGS.includes(slug)) return null;
+export function dinoRunCharacterFiles(slug, _preview = false, practiceRoster) {
+    if (!characterManifestEntry(slug, practiceRoster)) return null;
     const directory = characterAssetDirectory(slug, practiceRoster)
-        + `dino-run-v${characterPackVersion(slug, daryaPreview, practiceRoster)}`;
+        + `dino-run-v${characterPackVersion(slug, _preview, practiceRoster)}`;
     return { atlas: directory + '/atlas.json', sprite: directory + '/sprites.webp' };
 }
 
 export function builtinCharacterPreviewUrl(slug, baseUrl = globalThis.document?.baseURI) {
-    const revision = slug === 'darya' && isDaryaArtPreview() ? `?art_rev=${DARYA_ART_REVISION}` : '';
     return resolveCharacterAssetUrl(characterAssetDirectory(slug)
-        + `${slug}-preview-v${characterPackVersion(slug)}.png${revision}`, baseUrl);
+        + `${slug}-preview-v${characterPackVersion(slug)}.png`, baseUrl);
 }
 
 /** Match a newly packed atlas to its exact image even when the PNG URL is cached. */

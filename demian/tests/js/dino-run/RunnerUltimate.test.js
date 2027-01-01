@@ -151,7 +151,7 @@ test('Ultimate awards a narrow pass once, after clearance, and never for a colli
 
 test('Ultimate replay records a distinct fast-fall bit and exactly reproduces terminal score', () => {
     const model = new RunnerUltimateModel(12);
-    const recording = new RunnerUltimateReplay(model.seed, 'zohre');
+    const recording = new RunnerUltimateReplay(model.seed, 'hannaneh');
     for (let tick = 0; model.status !== 'over' && tick < 900; tick++) {
         const input = ultimateInput({ jump: tick === 0 || tick === 9, jumpHeld: tick < 18, duck: tick === 18 }, model.grounded);
         recording.record(input);

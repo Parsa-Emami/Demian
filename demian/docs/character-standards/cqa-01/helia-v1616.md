@@ -31,7 +31,7 @@ The [local Practice export](evidence/helia-v1616-bundle.json) carries release ID
 | [Decoded profiles and animator replay](evidence/helia-v1616-geometry.json) | Seven profiles, including review-only desktop. 1,480 transitions, 1,536 direction cases and 2,236 clips. One connected silhouette per stored frame inside the logical cell. The frame bounds check includes the ground line. |
 | [Browser playback](evidence/helia-v1616-browser.json) | All eight game routes on Chromium 156.0.8078.79 at 390 × 844 and 1440 × 900. Character selection, eight headings, airborne and slide routes, offline Runner and lite world re-entry passed. |
 | [Dino Run](evidence/helia-v1616-dino.json) | Browser checks for touch and keyboard movement, collision, pause, restart and Ultimate replay passed. |
-| [Arena](evidence/helia-v1616-arena.json) | Keyboard and emulated touch triggered concealment and return. The broader suite exercised offline reload, cancellation, victory, defeat and three jump directions across 26 roster entries. |
+| Arena (historical run) | Keyboard and emulated touch triggered concealment and return. The broader suite exercised offline reload, cancellation, victory, defeat and three jump directions across 26 roster entries. |
 | [Update and recovery](evidence/helia-v1616-rollover.json) | 16.15 → 16.16 → 16.15 preserved selection and changed both world and Runner textures. |
 | Automated checks | 1,126 JavaScript tests, 32 generation tests, 3 human-animation tests and 22 continuity tests on the exported assets passed. Release, motion, UI layer, pinned skills, static asset, chunk, deferred PWA and phase 11 checks passed. |
 

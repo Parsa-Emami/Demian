@@ -15,11 +15,6 @@ test('practice downloads preserve the full atlas and only use the release-bound 
     const initial = '<head></head>';
     t.after(() => { rmSync(root, { recursive: true, force: true }); delete globalThis.document; });
     assert.equal(compressPracticeAtlases(root, initial, []), initial);
-    assert.equal(compressPracticeAtlases(root, initial, [], true), initial);
-    const startup = characterAssetRelativePath('darya', 'lite', 'atlas', true, PRACTICE_CHARACTERS);
-    const startupFile = join(root, startup);
-    mkdirSync(dirname(startupFile), { recursive: true });
-    writeFileSync(startupFile, readFileSync(new URL('../../public/' + startup, import.meta.url)));
     for (const candidate of PRACTICE_CHARACTERS) {
         const { slug, minimumGameplayVariant: variant = 'lite' } = candidate;
         const roster = [candidate];
@@ -48,16 +43,13 @@ test('practice downloads preserve the full atlas and only use the release-bound 
         assert.equal(options.signal, signal);
         request.mock.restore();
     }
-    const html = compressPracticeAtlases(root, initial, PRACTICE_CHARACTERS, true);
-    assert.match(html, /name="demian-gzip-darya-lite"/);
-    assert.deepEqual(gunzipSync(readFileSync(startupFile + '.gz')), readFileSync(startupFile));
 });
 
 test('absent or invalid compressed responses fall back to canonical JSON and cancellation propagates', async t => {
     globalThis.document = { querySelector: () => ({ content: 'sha256-' + 'a'.repeat(43) + '=' }) };
     t.after(() => { delete globalThis.document; });
     const controller = new AbortController();
-    const load = () => fetchPracticeAtlas('/atlas.json', 'mojtaba', 'runtime', controller.signal);
+    const load = () => fetchPracticeAtlas('/atlas.json', 'hannaneh', 'runtime', controller.signal);
     const request = t.mock.method(globalThis, 'fetch', () => new Response(null, { status: 404 }));
     assert.equal(await load(), null);
     request.mock.mockImplementation(() => new Response('invalid'));

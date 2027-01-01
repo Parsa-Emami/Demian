@@ -38,7 +38,7 @@ final class CpanelConcurrentReadinessTest extends TestCase
             $this->withToken($player['token'])->postJson('/api/v1/arcade/runs', [
                 'request_id' => (string) Str::uuid(),
                 'game_id' => 'dino-run', 'rules_version' => $version,
-                'character_slug' => 'darya', 'track_width' => 420,
+                'character_slug' => 'helia', 'track_width' => 420,
             ])->assertCreated();
         }
 

@@ -1,4 +1,4 @@
-export async function replayFamilyMotion({slug, directions, save, chin, cuts, sheetUnit}) {
+export async function replayFamilyMotion({slug, directions, save, cuts, sheetUnit}) {
     const app = window.demianGameApplication;
     const game = app.activeGame;
     const manager = game.characterManager;
@@ -6,8 +6,7 @@ export async function replayFamilyMotion({slug, directions, save, chin, cuts, sh
     const { animator, atlas } = player;
     const track = animator.worldLocomotion;
     const { data, turnaround } = atlas.contours;
-    const rig = slug === 'hannaneh' ? slug : 'helia';
-    const styled = slug !== rig;
+    const rig = slug;
     const dt = 1 / 60;
     const rest = { x: 0, z: 0, run: false };
     const results = [];
@@ -16,7 +15,7 @@ export async function replayFamilyMotion({slug, directions, save, chin, cuts, sh
         if (!value) throw Error([slug, app.activeGameId, stage, tape?.length, description].join(' '));
     }
     check(app.sessionState === 'playing' && !app.leaderboards.connected, 'Practice only');
-    check(window.demianPreview.look === slug && atlas.meta.slug === rig && track, 'unexpected player');
+    check(app.characterVisuals.activeSlug === slug && atlas.meta.slug === rig && track, 'unexpected player');
     check(Boolean(navigator.connection?.saveData) === save, 'wrong data profile');
     check(atlas.pivot.x === .5 && atlas.pivot.y === .94, 'pivot');
     const digests = [];
@@ -85,14 +84,10 @@ export async function replayFamilyMotion({slug, directions, save, chin, cuts, sh
         game.render(.5, dt);
         check(!game.renderFailureCount && draw && [draw.x, draw.y, draw.pitch, draw.scaleX, draw.scaleY].every(Number.isFinite), 'head not rendered');
         check(draw.scaleX > 0 && draw.scaleY > 0, 'empty head transform');
-        if (styled) {
-            const last = window.demianPreview.metrics.last;
-            check(last?.kind === 'world' && last.heading === draw.heading, 'stale head exposure');
-        }
         if (stage.includes('/')) check(draw.heading === stage.split('/')[0], 'drawn heading ' + draw.heading);
         draws.push(draw);
     }
-    const sheet = styled ? ['s','se','e','ne','n','nw','w','sw'] : rig === 'helia'
+    const sheet = rig === 'helia'
         ? ['s','se','e','n','ne'] : ['s','se','e','ne','n'];
     let draw;
     const cached = new WeakMap();
@@ -101,11 +96,10 @@ export async function replayFamilyMotion({slug, directions, save, chin, cuts, sh
         const view = sheet[slot];
         const anchor = cuts[view.replace('w', 'e')];
         const mirrored = matrix.a * matrix.d - matrix.b * matrix.c < 0;
-        const left = !styled && (view === 'e' || view === 'se' || (view === 'ne' && rig !== 'helia'));
+        const left = (view === 'e' || view === 'se' || (view === 'ne' && rig !== 'helia'));
         const heading = mirrored === left ? view : view.replace('e', 'w');
-        check(!styled || !mirrored, 'mirrored head strip');
-        const neck = styled ? [84, chin] : [anchor.cx, anchor.cy];
-        const unit = styled ? anchor.cy * sheetUnit / chin : sheetUnit;
+        const neck = [anchor.cx, anchor.cy];
+        const unit = sheetUnit;
         const { x, y } = matrix.transformPoint({ x: neck[0], y: neck[1] });
         const scaleX = Math.hypot(matrix.a, matrix.b) / unit;
         const scaleY = Math.hypot(matrix.c, matrix.d) / unit;
@@ -126,14 +120,13 @@ export async function replayFamilyMotion({slug, directions, save, chin, cuts, sh
                 const placement = this.getTransform().translate(x, y).scale(width / image.width, height / image.height);
                 capture(this, head, placement.multiply(head.matrix));
             }
-            if (args.length === 8 && args[1] === 0 && (styled ? image.currentSrc?.endsWith('/ensemble/' + slug + '.webp') : image === turnaround)) {
-                const slot = args[0] / (styled ? 168 : 384);
+            if (args.length === 8 && args[1] === 0 && image === turnaround) {
+                const slot = args[0] / 384;
                 if (Number.isInteger(slot)) {
                     check(sheet[slot], 'unknown sheet slot');
                     const head = { slot, matrix: this.getTransform() };
                     const { width, height } = this.canvas;
-                    if (styled && ((width === 208 && height === 176) || (width === 260 && height === 220))) cached.set(this.canvas, head);
-                    else capture(this, head, head.matrix);
+                    capture(this, head, head.matrix);
                 }
             }
             return drawImage.call(this, image, ...args);

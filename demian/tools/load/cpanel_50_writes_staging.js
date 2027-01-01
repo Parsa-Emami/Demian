@@ -79,7 +79,7 @@ export default function () {
         const started = post(api + '/runs', {
             request_id: requestId,
             game_id: 'dino-run', rules_version: version,
-            character_slug: 'darya', track_width: 420,
+            character_slug: 'helia', track_width: 420,
         }, token);
         const startedOk = check(started, {
             'server accepted isolated start': r => r.status === 201 &&
@@ -91,7 +91,7 @@ export default function () {
         const repeated = post(api + '/runs', {
             request_id: requestId,
             game_id: 'dino-run', rules_version: version,
-            character_slug: 'darya', track_width: 420,
+            character_slug: 'helia', track_width: 420,
         }, token);
         if (!valid(repeated, 201) ||
             repeated.json('run_id') !== started.json('run_id')) {

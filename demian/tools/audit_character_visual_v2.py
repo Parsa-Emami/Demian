@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'public/assets/characters'
 CONTRACT = json.loads((ROOT / 'resources/game/character-visual-standard-v2.json').read_text())
 MOTION = json.loads((ROOT / 'resources/game/character-motion.json').read_text())
+PRACTICE = json.loads((ROOT / 'resources/game/hannaneh-practice.json').read_text())
 ART = json.loads((ROOT / 'resources/game/character-art-registrations.json').read_text())
 
 
@@ -48,7 +49,7 @@ def measure(image):
     assert box is not None
     x, y, right, bottom = box
     assert x > 0 and y > 0 and right < image.width and bottom < image.height
-    px = list(image.getdata())
+    px = image.get_flattened_data()
     opaque = sum(a >= 224 for _,_,_,a in px)
     edge = sum(32 < a < 224 for _,_,_,a in px)
     dark = sum(a >= 224 and max(r,g,b) <= 72 for r,g,b,a in px)
@@ -70,6 +71,7 @@ def audit(out):
     out.mkdir(parents=True, exist_ok=True)
     policy = CONTRACT['atlas']
     roster = {c['slug']: {**c, **ART.get(c['slug'], {})} for c in MOTION['characters']}
+    roster[PRACTICE['slug']] = PRACTICE
     assert set(roster) == set(CONTRACT['characters'])
     assert CONTRACT['canonicalRig'] == MOTION['skeleton']
     official = json.loads((ASSETS / 'character-manifest-v4.json').read_text())
@@ -85,11 +87,14 @@ def audit(out):
         version = shipped[slug]['pack_version']
         assert version in CONTRACT['packVersions'] and version == roster[slug]['packVersion']
         source = d / f'{slug}-preview-v{version}.png'
-        identity = ROOT / 'public' / roster[slug]['identityContract']
+        manifest = json.loads((ASSETS / shipped[slug]['manifest']).read_text())
+        identity = d / 'manifests' / manifest['identity_contract']
+        if 'identityContract' in roster[slug]:
+            assert identity == ROOT / 'public' / roster[slug]['identityContract']
         with Image.open(source) as original:
             poster = original.convert('RGBA')
         assert poster.size == (224,224) and poster.getchannel('A').getextrema()[0] == 0
-        selection = roster[slug].get('selectionPortrait')
+        selection = roster[slug].get('selectionPortrait', rule.get('selectionPortrait'))
         if selection:
             with Image.open(ROOT / 'public' / selection) as original:
                 cropped = original.convert('RGBA')

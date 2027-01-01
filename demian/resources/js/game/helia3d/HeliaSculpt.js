@@ -2,7 +2,6 @@ import { BufferGeometry } from 'three/src/core/BufferGeometry.js';
 import { Float32BufferAttribute } from 'three/src/core/BufferAttribute.js';
 import { CatmullRomCurve3 } from 'three/src/extras/curves/CatmullRomCurve3.js';
 import { Vector3 } from 'three/src/math/Vector3.js';
-import { sculptResident } from './WorldSculpt.js';
 import { sheetHeight, hip } from './HeliaRig.js';
 
 const tau = Math.PI * 2;
@@ -10,9 +9,9 @@ const clamp = x => Math.max(0, Math.min(1, x));
 const skin = 0xffb47c, rose = 0xe5895e, shade = 0x2d272e;
 const ink = 0x141119, thread = 0x46363a, silver = 0xe2cbae;
 
-export function sculptHelia(detail = true, profile = null) {
+export function sculptHelia(detail = true) {
     const positions = [], shades = [], uv = [], influences = [], indices = [];
-    const resolution = detail ? 1 : profile ? .55 : .65;
+    const resolution = detail ? 1 : .65;
     let parent = 0, child = 0, weight = 0;
     function bind(bone, other = bone, blend = 0) {
         parent = bone;
@@ -21,11 +20,11 @@ export function sculptHelia(detail = true, profile = null) {
     }
 
     function point(x, y, z, color, value, texture) {
-        positions.push(x, sheetHeight - (profile ? profile.project(y) : y), z);
+        positions.push(x, sheetHeight - y, z);
         const mask = texture ? texture[2] : 0;
         shades.push((color >> 16) / 255 * value, ((color >> 8) & 255) / 255 * value,
             (color & 255) / 255 * value, mask);
-        uv.push(texture ? texture[0] / (profile ? 640 : 960) : 0, texture ? texture[1] / (profile ? 960 : 400) : 0);
+        uv.push(texture ? texture[0] / 960 : 0, texture ? texture[1] / 400 : 0);
         influences.push(parent, child, typeof weight === 'function' ? weight(y) : weight);
     }
 
@@ -86,9 +85,7 @@ export function sculptHelia(detail = true, profile = null) {
         }
     }
 
-    const tools = { bind, loft, line, oval, buckle, detail };
-    if (profile) sculptResident(profile,tools);
-    else heliaBody(tools);
+    heliaBody({ bind, loft, line, oval, buckle, detail });
     const mesh = new BufferGeometry();
     mesh.setAttribute('position',new Float32BufferAttribute(positions,3));
     mesh.setAttribute('shade',new Float32BufferAttribute(shades,4));

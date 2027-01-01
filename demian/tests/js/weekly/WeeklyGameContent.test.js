@@ -1,3 +1,4 @@
+import '../fixtures/classicPages.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { weeklyIndex, weeklyVersion, runnerWeek, weeklyShiftCards, weeklyRushOrder } from '../../../resources/js/game/content/WeeklyContent.js';
@@ -22,13 +23,13 @@ test('weekly content changes Saturday at midnight Tehran and uses distinct game 
     assert.equal(weeklyIndex('2026-11-28T00:00:00+03:30'), 1);
     assert.equal(weeklyVersion('dino-run', 'old', '2026-11-20T20:29:59Z'), 'old');
     assert.notEqual(weeklyVersion('dino-run', 'old', '2026-11-20T20:30:00Z'), 'old');
-    const runner = weeks.map(week => runnerWeek(RUNNER_CONFIG, week, 'darya'));
+    const runner = weeks.map(week => runnerWeek(RUNNER_CONFIG, week, 'helia'));
     assert.equal(new Set(runner.map(key)).size, weeks.length);
     assert.equal(new Set(runner.slice(0, 53).map(rules => key(rules.obstacleCatalog))).size, 53);
+    assert.deepEqual(BUILTIN_CHARACTER_SLUGS, ['helia', 'hannaneh']);
     for (const character of BUILTIN_CHARACTER_SLUGS) {
-        const casts = weeks.slice(0, 53).map(week => runnerWeek(RUNNER_CONFIG, week, character).attackers);
-        assert.equal(new Set(casts.map(key)).size, 53);
-        assert.ok(casts.every(pair => pair.length === 2 && !pair.includes(character)));
+        const opponents = BUILTIN_CHARACTER_SLUGS.filter(slug => slug !== character);
+        for (const week of weeks) assert.deepEqual(runnerWeek(RUNNER_CONFIG, week, character).attackers, opponents);
     }
     assert.equal(new Set(weeks.map(week => key(weeklyShiftCards(week)))).size, weeks.length);
     assert.equal(new Set(weeks.map(week => key(Array.from({ length: 6 }, (_, i) => weeklyRushOrder(week, i))))).size, weeks.length);
@@ -49,7 +50,7 @@ test('1,000 distinct clue packs have real guest art, valid answers and matching 
             const hard = cluesFor(guest, 'hard');
             assert.deepEqual(hard.art, [guest.setting.food, guest.setting.decor]);
             assert.match(hard.journal, guest.setting.light === 'sun' ? /روز/ : /شب/);
-            assert.equal(cluesFor(guest, 'standard').pishi, guest.decorClue);
+            assert.equal(cluesFor(guest, 'standard').rabbit, guest.decorClue);
         }
     }
 });
@@ -92,7 +93,7 @@ test('weekly puzzle progress is isolated and the leaderboard reads only the chos
     assert.deepEqual((await boards.list('device', 'cafe-critters')).data.map(row => row.ticks), [610, 725]);
     assert.deepEqual((await boards.list('device', 'cafe-rush')).data.map(row => row.passed), [3]);
     assert.deepEqual((await boards.list('device', 'coffee-crash')).data, []);
-    await boards.finish({ mode: 'practice' }, { score: 120 }, null, 'darya');
+    await boards.finish({ mode: 'practice' }, { score: 120 }, null, 'helia');
     boards.recordDevice('coffee-crash', { score: 360, stage: 3 });
     boards.recordDevice('after-hours', { ticks: 600, score: 1800 });
     boards.recordDevice('open-world', { ticks: 1200, passed: 4 });

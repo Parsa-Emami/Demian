@@ -9,36 +9,25 @@ import { BUILTIN_CHARACTER_SLUGS, characterPackVersion } from '../../resources/j
 
 test('runtime characters resolve explicit immutable families and cosmetics', () => {
     assert.deepEqual(MOTION_CHARACTERS.map(entry => entry.slug), BUILTIN_CHARACTER_SLUGS);
-    assert.equal(MOTION_CHARACTERS.filter(entry => entry.family === 'female-base-v1').length, 15);
-    assert.equal(MOTION_CHARACTERS.filter(entry => entry.family === 'male-base-v1').length, 9);
+    assert.deepEqual(Object.keys(MASTER_MOTION.families), ['female-base-v1']);
     assert(Object.isFrozen(MASTER_MOTION.families));
-    assert.equal(motionCharacter('TIAM').family, 'female-base-v1');
-    assert.equal(motionCharacter('yalda').family, motionCharacter('darya').family);
-    assert.equal(motionCharacter('elaheh').family, motionCharacter('darya').family);
-    assert.equal(motionCharacter('marjan').family, motionCharacter('darya').family);
-    assert.deepEqual(motionCharacter('marjan').accessories, []);
-    assert.equal(motionCharacter('mohana').family, motionCharacter('darya').family);
-    assert.deepEqual(motionCharacter('mohana').accessories, []);
-    assert.equal(motionCharacter('zohre').family, motionCharacter('darya').family);
-    assert.deepEqual(motionCharacter('zohre').accessories, []);
-    assert.equal(motionCharacter('kiana').family, motionCharacter('darya').family);
-    assert.deepEqual(motionCharacter('kiana').accessories, []);
-    assert.equal(motionCharacter('mobina').family, motionCharacter('darya').family);
-    assert.equal(motionCharacter('dandelox').family, motionCharacter('darya').family);
-    assert.equal(motionCharacter('dandelox').accessories[0].collision, 'cosmetic');
-    assert.equal(motionCharacter('mori').family, motionCharacter('arsal').family);
-    assert.equal(motionCharacter('mojtaba').family, motionCharacter('arsal').family);
-    assert.equal(motionCharacter('sadro').family, motionCharacter('arsal').family);
-    assert.deepEqual(motionCharacter('sadro').accessories, []);
+    assert.equal(motionCharacter('HELIA').family, 'female-base-v1');
+    assert.deepEqual(motionCharacter('helia').accessories, []);
     assert.equal(motionCharacter('unregistered'), null);
     assert.throws(() => new MasterMotionController('unregistered'), RangeError);
 });
 
-test('members of a family produce exactly the same joints through every core state', () => {
+test('members of a family produce exactly the same joints through every core state', t => {
+    const previous = globalThis.document;
+    const tags = { 'demian-static-release': 'true', 'demian-arcade-api': '', 'demian-hannaneh-practice': '16.18' };
+    globalThis.document = { querySelector: selector => ({ content: tags[selector.split('"')[1]] }) };
+    t.after(() => { if (previous) globalThis.document = previous; else delete globalThis.document; });
+    const pair = ['helia', 'hannaneh'].map(motionCharacter);
+    assert.equal(pair[1].family, pair[0].family);
     for (const state of ['idle', 'walk', 'run', 'sprint', 'takeoff', 'jump', 'fall', 'land', 'slide']) {
         for (const phase of [0, .13, .4, .62, .92]) {
             const samples = new Map();
-            for (const definition of MOTION_CHARACTERS) {
+            for (const definition of pair) {
                 const controller = new MasterMotionController(definition.slug);
                 const pose = controller.sync({ state, phase, progress: phase });
                 if (samples.has(definition.family)) assert.deepEqual(pose.joints, samples.get(definition.family));
@@ -46,8 +35,6 @@ test('members of a family produce exactly the same joints through every core sta
             }
         }
     }
-    assert.notDeepEqual(sampleMasterPose('male-base-v1', { state: 'run', phase: .2 }).joints,
-        sampleMasterPose('female-base-v1', { state: 'run', phase: .2 }).joints);
 });
 
 test('grounded feet stay planted and IK limb lengths remain constant across complete cycles', () => {
@@ -70,7 +57,7 @@ test('grounded feet stay planted and IK limb lengths remain constant across comp
 });
 
 test('motion follows distance, keeps its phase when changing gait and stops when blocked', () => {
-    const controller = new MasterMotionController('hanna');
+    const controller = new MasterMotionController('helia');
     controller.advance({ state: 'walk', distance: .34, deltaTime: .1 });
     assert(Math.abs(controller.phase - .1) < 1e-10);
     controller.advance({ state: 'run', distance: .6, deltaTime: .1 });
@@ -81,26 +68,8 @@ test('motion follows distance, keeps its phase when changing gait and stops when
     assert(Math.abs(controller.phase - .355) < 1e-10);
 });
 
-test('winged bodies retain the male family and accessories never modify the base pose', () => {
-    const entries = ['amin', 'uzudi', 'amirreza'].map(slug => new MasterMotionController(slug));
-    for (const entry of entries) entry.sync({ state: 'run', phase: .21 });
-    assert.deepEqual(entries[0].pose.joints, entries[1].pose.joints);
-    assert.deepEqual(entries[0].pose.joints, entries[2].pose.joints);
-    assert.equal(entries[0].attachments.length, 0);
-    assert.equal(entries[1].attachments[0].kind, 'wings');
-    const rotation = entries[1].attachments[0].rotation;
-    entries[1].sync({ state: 'run', phase: .55 });
-    assert.notEqual(rotation, entries[1].attachments[0].rotation);
-    entries[1].sync({ state: 'slide', phase: .5 });
-    assert.equal(entries[1].attachments[0].extension, .15);
-    for (const slug of ['darya', 'tiam']) {
-        const entry = new MasterMotionController(slug);
-        assert.equal(entry.attachments[0].collision, 'cosmetic');
-    }
-});
-
 test('footfall events are edge triggered and remain correct when the renderer wraps at eight', () => {
-    const controller = new MasterMotionController('amin');
+    const controller = new MasterMotionController('helia');
     controller.sync({ state: 'run', phase: .49 });
     controller.sync({ state: 'run', phase: .51 });
     assert.deepEqual(controller.events.map(event => event.foot), ['far']);
@@ -148,11 +117,11 @@ test('sliding lowers the silhouette through posture while preserving head size',
 });
 
 test('non-finite timing and distance inputs cannot poison a master pose', () => {
-    const controller = new MasterMotionController('amin');
+    const controller = new MasterMotionController('helia');
     controller.advance({ state: 'run', distance: Infinity, deltaTime: NaN });
     controller.sync({ state: 'idle', phase: Infinity, deltaTime: Infinity });
     assert.equal(controller.distance, 0);
     assert(Object.values(controller.pose.joints).every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
-    assert(Object.values(sampleMasterPose('male-base-v1', { state: 'run', phase: Infinity, progress: NaN }).joints)
+    assert(Object.values(sampleMasterPose('female-base-v1', { state: 'run', phase: Infinity, progress: NaN }).joints)
         .every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
 });
