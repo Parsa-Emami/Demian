@@ -46,3 +46,28 @@ test('Runner gallery preserves gaps and stays stationary with reduced motion', (
     assert.equal(vaultPanels(frame, 1.5, -6, 385, true).start, -6);
     assert.equal(start, vaultPanels({ ...frame, distance: 205 }, 1.5, -6, 385, false).start);
 });
+
+for (const profile of ['runtime', 'lite']) test('Viewer completes the last turn while braking on ' + profile, () => {
+    const atlas = JSON.parse(readFileSync(new URL('../../../playable/assets/characters/helia/helia-atlas-v16-' + profile + '.json', import.meta.url)));
+    const frame = 1 / 60;
+    for (const gait of ['walk', 'run', 'sprint']) for (const [sector, view] of directions.entries()) {
+        for (let delay = 0; delay <= 12; delay++) {
+            const motion = new ViewerMotion({ slug: 'helia', atlas });
+            const start = (sector + 4) % 8;
+            motion.turn(directions[start], start);
+            motion.gait = gait;
+            for (let i = 0; i < 30; i++) motion.update(frame);
+            motion.gait = 'idle';
+            for (let i = 0; i < delay; i++) motion.update(frame);
+            const intermediate = (sector + 1) % 8;
+            motion.turn(directions[intermediate], intermediate);
+            motion.turn(view, sector);
+            for (let i = 0; i < 45; i++) motion.update(frame);
+            const label = [gait, view, delay].join(' ');
+            assert.equal(motion.actor.state, 'idle', label);
+            assert.equal(motion.actor.direction, view, label);
+            assert.equal(motion.actor.animator.direction, view, label);
+            assert.ok(motion.actor.animator.sample().frameName.startsWith('world_' + view + '_idle'), label);
+        }
+    }
+});

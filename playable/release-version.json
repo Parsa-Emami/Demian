@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.59.0",
+  "version": "3.59.1",
   "major": 3,
   "minor": 59,
-  "patch": 0,
-  "sourceCommit": "20580c7fd1bf726aae6131ba64c9905708fe0659",
+  "patch": 1,
+  "sourceCommit": "5b116d012e9dc2378ac575346fa3500e62785587",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "minor",
+  "bumpType": "patch",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2713,20 +2713,38 @@
     },
     {
       "version": "3.59.0",
-      "sourceCommit": "20580c7fd1bf726aae6131ba64c9905708fe0659",
+      "sourceCommit": "a5c563b221f27f2e4a1f3a248364af40a2c5e0e6",
       "bumpType": "minor",
-      "integratedAt": "2027-01-01T17:16:13+03:30",
-      "includedPRs": [],
+      "integratedAt": "2027-01-01T17:30:59+03:30",
+      "includedPRs": [
+        378
+      ],
       "features": [],
       "characterUpdates": [
         "feat(arsal): rebuild directional art and simplify character selection"
+      ],
+      "fixes": [
+        "chore(playable): ship the rebuilt Arsal in 3.59.0"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.59.1",
+      "sourceCommit": "5b116d012e9dc2378ac575346fa3500e62785587",
+      "bumpType": "patch",
+      "integratedAt": "2027-01-01T17:57:46+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(viewer): keep the final facing when a character stops"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "771c9565127c8d42",
+  "releaseId": "20a8b780fd94f0e3",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2742,5 +2760,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T17:16:13+03:30"
+  "buildTimestamp": "2027-01-01T17:57:46+03:30"
 }
