@@ -5,7 +5,7 @@ import { arcadeWeather, litInterior, runnerPatch } from './ArcadeLight.js';
 import { runnerContact } from './RunnerContact.js';
 import manifest from '../../../../game/caspian.json' with { type: 'json' };
 import { classicEnabled } from '../../characters/HeliaStarlight.js';
-import { drawClassicRunner } from '../../rendering2d/HeliaNocturne.js';
+import { drawClassicRunner } from '../../rendering2d/MeshRunner.js';
 import { characterReferenceBodyHeightRatio } from '../../characters/CharacterVisualContract.js';
 import { RUNNER_CONFIG } from './DinoRunModel.js';
 

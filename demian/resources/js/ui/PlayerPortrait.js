@@ -99,6 +99,10 @@ export function renderPlayerPortrait(hud, dt, reduced, steering = null) {
     const world = { name, lateral, art: turnaround, refine(fitted) {
         refineAirPose(fitted, null, 0, { amount: .85 * amount, drift, clock: state.clock }, false);
         fitted.nod = (fitted.nod ?? 0) + face.side * state.turn * .032;
+        if (steering != null) {
+            fitted.meshMode = 'driving';
+            fitted.meshTime = (state.turn + 1) / 2;
+        }
     } };
     if (art.slug === 'hannaneh') paintHannanehContour(ctx, decodeContour(row), face, 1, null, world);
     else paintContour(ctx, row, face, 1, null, world);

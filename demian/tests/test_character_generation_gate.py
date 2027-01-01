@@ -575,7 +575,14 @@ class ApprovedHeliaTest(unittest.TestCase):
         checks.extend((prism_archive / name, 'live Helia renderer') for name in ['HeliaAirPose.js', 'HeliaTurnaround.js'])
         light = manifest.with_name('classic-lantern-light.json')
         checks.append((light, 'Classic lantern light revision changed'))
-        checks.append((ROOT / 'resources/js/ui/PlayerPortrait.js', 'invalid Classic lantern light revision'))
+        checks.append((ROOT / 'sources/helia-pre-mesh/PlayerPortrait.js', 'invalid Classic lantern light revision'))
+        mesh = manifest.with_name('helia-mesh2motion.json')
+        checks.append((mesh, 'Mesh2Motion revision changed'))
+        checks.extend((ROOT / name, 'Mesh2Motion master changed') for name in read_json(mesh)['masters'])
+        for name in read_json(mesh)['archive']:
+            checks.append((ROOT / 'sources/helia-pre-mesh' / (Path(name).name + '.js'), 'previous Classic component changed'))
+        for name in read_json(mesh)['runtime']:
+            checks.append((ROOT / 'resources/js/game' / (name + '.js'), 'live Helia renderer|Lantern component changed'))
         checks.append((ROOT / 'resources/js/game/rendering2d/ClassicHairLight.js', 'Lantern component changed'))
         light_archive = ROOT / 'sources/helia-pre-lantern-light'
         checks.append((light_archive / 'HannanehClassic.js', 'Lantern component changed'))

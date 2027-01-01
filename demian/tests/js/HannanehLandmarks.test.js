@@ -1,3 +1,4 @@
+import { retargetHelia } from '../../resources/js/game/rendering2d/MeshMotion.js';
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import contours from '../../public/assets/starlight/helia/16.19/world/contours.json' with { type: 'json' };
@@ -64,7 +65,7 @@ function trace(draw) {
 }
 
 function verify(source, label) {
-    const pose = turnaroundPose(source, art);
+    const pose = retargetHelia(turnaroundPose(source, art));
     const a = trace(ctx => paintClimber(ctx, source, art));
     const b = trace(ctx => paintHannaneh(ctx, source, art));
     assert.deepEqual(b.landmarks(pose), a.landmarks(pose), label);

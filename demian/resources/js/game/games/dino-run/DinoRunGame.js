@@ -11,7 +11,7 @@ import CaspianRenderer, { useCaspian } from './CaspianRenderer.js';
 import { runnerView, subjectLight } from '../../rendering2d/SubjectLight.js';
 import { drawHeliaRabbit } from '../../characters/HeliaRabbit.js';
 import { emitHeliaContact } from '../../characters/motion/HeliaContactAudio.js';
-import { drawClassicRunner } from '../../rendering2d/HeliaNocturne.js';
+import { drawClassicRunner } from '../../rendering2d/MeshRunner.js';
 import BaseGame from '../../contracts/BaseGame.js';
 import { RUNNER_CONFIG } from './DinoRunModel.js';
 import DinoRunEnvironment, { runnerNight } from './DinoRunEnvironment.js';

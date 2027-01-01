@@ -13,6 +13,7 @@ const data = { atlas, sheet: image(join(directory,atlas.meta.image)),
 
 async function inspect({ atlas, sheet, turnaround }) {
     const { drawClassicRunner } = await import('/rendering2d/HeliaNocturne.js');
+    const { drawClassicRunner: drawMotion } = await import('/rendering2d/MeshRunner.js');
     const reference = await import('/rendering2d/HeliaNocturne.js?reference');
     const [image,art] = await Promise.all([sheet,turnaround].map(async src => {
         const element = new Image();
@@ -25,9 +26,9 @@ async function inspect({ atlas, sheet, turnaround }) {
     cell.width = cell.height = 192;
     const ctx = cell.getContext('2d',{willReadFrequently:true});
     ctx.imageSmoothingQuality = 'high';
-    function render(draw, name, frame) {
+    function render(draw, name, frame, reduced = false) {
         ctx.clearRect(0,0,192,192);
-        draw(ctx,avatar,frame,name,0,0,192,192);
+        draw(ctx,avatar,frame,name,0,0,192,192,undefined,reduced);
         return new Uint32Array(ctx.getImageData(0,0,192,192).data.buffer);
     }
     const frames = Object.entries(atlas.frames);
@@ -37,6 +38,17 @@ async function inspect({ atlas, sheet, turnaround }) {
         if (!actual.some(Boolean)) throw Error('Empty frame ' + name);
         for (let i=0; i<actual.length; i++) {
             if (actual[i] !== expected[i]) throw Error(name + ' differs from 3.37 at pixel ' + i);
+        }
+        for (const reduced of [false, true]) {
+            const next = render(drawMotion,name,frame,reduced);
+            let changed = 0, ink = 0;
+            for (let i=0; i<next.length; i++) {
+                if (next[i] !== actual[i]) changed++;
+                if (!next[i]) continue;
+                if (i < 192 || i >= 191*192 || i%192 === 0 || i%192 === 191) throw Error('Clipped pose ' + name);
+                ink++;
+            }
+            if (changed < 100 || ink < 500) throw Error('Missing live runner ' + name);
         }
     }
     return frames.length;

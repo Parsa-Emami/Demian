@@ -18,6 +18,8 @@ MOTION_SHA = '4ee7bc3b9418d2a2662b75f2b8071f849f36870cf72f839e0ef84732086ccaf0'
 PRIOR_TRAVERSAL_SHA = '0b1b3ff3beaceb900323dd2f4b878917434f74be77a4c42b5fd8c22a7d7a37b2'
 TRAVERSAL_SHA = 'a9ca7171c9ec332389556d67e3909df2904e9540536c0359902739ab13172275'
 FAMILY_SHA = 'b616530330f1005b61d7533372d4957b7163a454548dffd947948dd096d88880'
+MESH_SHA = 'f74d33d4fb755cbed1bf37f67b2157bf74a558d38e88ee04dbbd39018db6274d'
+PRE_MESH = 'sources/helia-pre-mesh'
 PRE_FAMILY = 'sources/classic-pre-family'
 PRE_TRAVERSAL = 'sources/classic-pre-motion-355'
 DUET_SHA = 'e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa'
@@ -103,6 +105,35 @@ def verify_family(root, motion_path, motion, previous):
         archived = root / PRE_FAMILY / (component.rsplit('/', 1)[-1] + '.js')
         if digest(archived) != expected:
             raise ValueError(f'previous Classic family component changed: {component}')
+    return previous | record['runtime']
+
+
+def mesh_revision(root):
+    path = (root / APPROVAL).with_name('helia-mesh2motion.json')
+    if digest(path) != MESH_SHA:
+        raise ValueError('Mesh2Motion revision changed')
+    record = read_json(path)
+    if (record['priorRevisionSha256'] != FAMILY_SHA or record['reference'] != 'helia'
+            or record['sourceSheetSha256'] != digest(root / 'sources/helia-v1615/helia.webp')
+            or record['status'] != 'technical-revision'
+            or any(record[key] is not False for key in ('ownerApprovalTransferred', 'productionAuthorization',
+                                                        'independentReview', 'physicalDeviceMeasured'))):
+        raise ValueError('invalid Mesh2Motion lineage')
+    return record
+
+
+def verify_mesh(root, previous):
+    record = mesh_revision(root)
+    for name, expected in record['masters'].items():
+        if digest(root / name) != expected:
+            raise ValueError(f'Mesh2Motion master changed: {name}')
+    archive = record['archive']
+    if set(archive) != set(record['runtime']).intersection(previous):
+        raise ValueError('incomplete Mesh2Motion archive')
+    for component, expected in archive.items():
+        archived = root / PRE_MESH / (component.rsplit('/', 1)[-1] + '.js')
+        if digest(archived) != expected or expected != previous[component]:
+            raise ValueError(f'previous Classic component changed: {component}')
     return previous | record['runtime']
 
 
@@ -253,7 +284,7 @@ def verify_rendering(root, decision):
             or light['ownerReview'] != 'pending' or light['priorRevisionSha256'] != TRAVEL_SHA
             or light['sourceSheetSha256'] != current['sourceSheetSha256']
             or light['hannanehSheetSha256'] != digest(root / 'sources/hannaneh-v17/hannaneh.webp')
-            or light['portraitSha256'] != digest(root / 'resources/js/ui/PlayerPortrait.js')
+            or light['portraitSha256'] != digest(root / PRE_MESH / 'PlayerPortrait.js')
             or set(light['runtime']) != {'HeliaTurnaround', 'HeliaNocturne', 'HannanehClassic', 'ClassicHairLight'}):
         raise ValueError('invalid Classic lantern light revision')
     prism_path = light_path.with_name('classic-prism-acting.json')
@@ -312,7 +343,8 @@ def verify_rendering(root, decision):
             raise ValueError('previous Classic Hannaneh motion changed')
     previous = prior | motion['runtime'] | {'rendering2d/HeliaContours': trails['runtime']['Contours']}
     traversal = verify_traversal(root, motion_path, motion, previous)
-    for component, expected in verify_family(root, motion_path, motion, traversal).items():
+    family = verify_family(root, motion_path, motion, traversal)
+    for component, expected in verify_mesh(root, family).items():
         if digest(live.parent / (component + '.js')) != expected:
             if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh', 'combat/ClassicCombatRenderer')):
                 raise ValueError(f'Lantern component changed: {component}')
@@ -415,9 +447,13 @@ def verify_rendering(root, decision):
     for name in ('key-art.webp', 'views.webp'):
         if digest(source / name) != current['masters'][name]:
             raise ValueError(f'classic Helia master changed: {name}')
+    original = {p.name: digest(p) for p in (root / PRE_MESH).glob('*.webp')}
+    if original != current['images']:
+        raise ValueError('archived Classic Helia textures changed')
+    images = {key + '.webp': row[3] for key, row in mesh_revision(root)['textures'].items()}
     for directory in (root / 'public', root.parent / 'playable'):
         folder = directory / 'assets/classic/helia/17.0'
-        if {p.name: digest(p) for p in folder.iterdir()} != current['images']:
+        if {p.name: digest(p) for p in folder.iterdir()} != images:
             raise ValueError(f'classic Helia art differs from the review record: {directory}')
     for name, item in files.items():
         path = root / item['path']
