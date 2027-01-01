@@ -1,6 +1,6 @@
 {
-  "version": "3.58.2",
-  "release": "83349270a662dace",
+  "version": "3.59.0",
+  "release": "771c9565127c8d42",
   "practice": true,
   "ranked": false,
   "skins": [
@@ -46,8 +46,8 @@
     },
     {
       "slug": "arsal",
-      "sheetSha256": "96abcdcfd627d82466e4fade85d9aa596613460b4ed11e026fc2b97a01ec308a",
-      "stripSha256": "715976b1e54c6d41979aa9b3d268341e4cea8ff0854135e681d593fe6fc0553f"
+      "sheetSha256": "be16a590b455c45b04f422a382e35f66568e7f471c4c8b14b66ec86ea95a3b76",
+      "stripSha256": "f5965880dd52f2928b455d411b883b25ad387905d0f00fee8dd6d4dc48846729"
     },
     {
       "slug": "ainaz",
