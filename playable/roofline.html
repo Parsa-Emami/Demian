@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1827">
+<meta name="robots" content="noindex">
+<title>مسیر فانوس | دمیان</title>
+<style>
+@font-face{font-family:Vazir;src:url("ensemble-build/assets/vazirmatn-arabic-700-normal-Dge_DOjm.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1827;color:#fff1d4;font:16px Vazir,Tahoma,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;overscroll-behavior:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header,footer,nav,aside{display:flex;align-items:center;gap:10px}
+header,footer{padding:8px clamp(8px,3vw,38px);justify-content:space-between}
+button,a,select{font:inherit;background:#172c3c;color:inherit;border:1px solid #476374;min-height:44px;border-radius:12px;display:grid;place-items:center;padding:4px 14px;text-decoration:none;cursor:pointer;touch-action:none}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #ffe199}
+h1{font-size:1.18em;margin:0;letter-spacing:-.03em}
+main{position:relative;min-height:0;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+section{position:absolute;top:12px;right:clamp(8px,3vw,38px);max-width:min(90%,430px);border:1px solid #d9aa6280;background:#0b192ced;padding:8px 14px;border-radius:14px 4px;pointer-events:none}
+h2{font-size:1em;margin:0;color:#ffcf76}
+p{font-size:.88em;margin:2px 0;line-height:1.75}
+progress{display:block;width:100%;height:5px;accent-color:#ffc76b;margin-top:6px}
+nav{direction:ltr}
+nav button,aside button{font:700 25px sans-serif;width:clamp(49px,7vw,78px);height:56px;touch-action:none}
+button[data-key="jump"]{background:#ffd487;color:#36212b;border-color:#ffe2b1;font:inherit;width:auto;min-width:74px}
+button:active,button[data-held="true"]{background:#f6c06c;color:#251f2d;transform:translateY(2px)}
+footer{direction:ltr;min-height:76px}
+small{direction:rtl;color:#bdcfd7;text-align:center}
+@media(max-width:780px),(max-height:520px){small{display:none}header,footer,nav,aside{gap:5px}header,footer{padding:5px 8px}body{font-size:14px}button,a,select{padding:3px 8px}h1{font-size:1em}section{top:7px;right:9px;padding:6px 11px}footer{min-height:60px}nav button,aside button{height:50px}select{max-width:100px}}
+@media(max-width:380px){h1{display:none}nav button,aside button{width:44px}button[data-key="jump"]{min-width:55px}}
+@media(max-height:500px){main{position:absolute;inset:0}header,footer{z-index:2;background:linear-gradient(#0c1827d9,transparent)}footer{grid-row:3;background:linear-gradient(transparent,#0c1827d9)}section{top:54px;right:9px;max-width:54%;font-size:12px;padding:4px 10px}h2{display:inline}p{display:inline;margin-inline-start:7px}progress{display:none}}
+</style>
+</head>
+<body>
+<header>
+<a href="play.html" id="back">بازگشت</a><h1>مسیر فانوس</h1>
+<select aria-label="انتخاب شخصیت" id="cast"></select>
+<button id="pause">مکث</button><button id="reset">از ابتدا</button>
+</header>
+<main>
+<canvas aria-label="تمرین صعود دوبعدی روی بام‌های دمیان"></canvas>
+<section aria-live="polite"><h2>مسیر فانوس</h2><p>در حال آماده‌سازی مسیر…</p><progress max="5" value="0" aria-label="پیشرفت مسیر"></progress></section>
+</main>
+<footer>
+<nav aria-label="حرکت"><button aria-label="چپ" data-key="left">←</button><button aria-label="راست" data-key="right">→</button></nav>
+<small>حرکت با کلیدهای جهت‌دار  ·  پرش با فاصله  ·  قدم آهسته با Shift</small>
+<aside><button aria-label="پایین" data-key="down">↓</button><button aria-label="بالا" data-key="up">↑</button><button data-key="jump">پرش</button></aside>
+</footer>
+<script type="module" src="ensemble-build/assets/roofline-uFaBZ3IL.js"></script>
+</body>
+</html>
