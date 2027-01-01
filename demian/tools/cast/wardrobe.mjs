@@ -1,4 +1,5 @@
 import { chestPanels, hemDetails } from './tailoring.mjs';
+import { arsalTie, retroMind } from './arsal-garment.mjs';
 import { ink, gold, rim, seam, ivory, mix, stitch } from './cloth.mjs';
 import { leftWrist } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 
@@ -84,10 +85,10 @@ function crest(box,a,p) {
     if (p.rear) {
         if (a.slug==='amirreza') {
             path('M0 4L1.56 7.07L5 7.54L2.41 10L3.23 13.45L0 11.6L-3.23 13.45L-2.41 10L-5 7.54L-1.56 7.07Z',ivory,ink,.5);
+        } else if(a.slug==='arsal') {
+            retroMind(box,p);
         } else if(a.emblem) {
-            label(box,p,a.slug==='arsal'?'RETRO':'DEMIAN',0,11.02,3.54);
-            if(a.slug==='arsal') label(box,p,'MIND',0,14.33,3.54);
-            ctx.translate(0,a.slug==='arsal'?3.52:0);
+            label(box,p,'DEMIAN',0,11.02,3.54);
             wash('M-3.5 13h1v1h-1v1h-1v1h-1v3h1v-1h1v2h2v-1h-1v-1h5v1h-1v1h2v-2h1v1h1v-3h-1v-1h-1v-1h-1v-1h1v-1h-1v1h-1v1h-3v-1h-1v-1h-1ZM-2.5 15h1v1h-1ZM1.5 15h1v1h-1Z',ivory);
             wash('M-2.8 15.5h1.7v1.15h-1.7ZM1.1 15.5h1.7v1.15H1.1Z',ink);
         }
@@ -182,13 +183,6 @@ function trim(box,a,p) {
                 line('M0 0V6M-1.74 2.13H1.74',metal,1.1);
             } else dot(0,0,1.05,metal,ink);
             dot(-.28,.04,.32+.43*p.shine,'#fff9e2');
-        });
-    });
-    if(a.slug==='arsal') at([0,4],p.sway*.24,()=>{
-        const tie=path('M-1.82 0H1.82L.99 3L2.36 17.57L.15 20.48L-2.43 17.61L-.83 3Z','#681d27',ink,.75);
-        mask(tie,()=>{
-            line('M-3 5L3 2M-3 9L3 6M-3 13L3 10M-3 17L3 14M-3 21L3 18',gold,1.22);
-            line('M-3 7L3 4M-3 11L3 8M-3 15L3 12M-3 19L3 16',ivory,.61);
         });
     });
 }
@@ -317,10 +311,11 @@ export function paintTorso(box,a,p) {
         if(a.jacket) jacket(box,a,p);
         at([shift,0],0,()=>{
             ctx.scale(squeeze,1);
-            if(a.belt&&!p.rear) path('M-2.4 24.46H2.44V27.78H-2.41Z',ink,'#ddcbbd',.84);
+            if(a.belt&&!p.rear) path('M-2.4 24.46H2.44V27.78H-2.41Z',ink,a.slug==='arsal'?'#867c70':'#ddcbbd',.84);
             trim(box,a,p);
             if(a.apron) apron(box,p);
             crest(box,a,p);
         });
     });
+    if(a.slug==='arsal'&&!p.rear) arsalTie(box,a,p);
 }

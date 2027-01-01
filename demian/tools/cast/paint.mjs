@@ -1,3 +1,4 @@
+import { arsalSlide, shades, salute, cuffLight } from './arsal-slide.mjs';
 import { fitHeliaRunner } from '../../resources/js/game/characters/motion/HeliaRunnerFit.js';
 import { accent, acting } from './acting.mjs';
 import { headPlacement } from './poses.mjs';
@@ -118,6 +119,7 @@ function paintFace(box,a,p,image,head) {
         ctx.drawImage(image,p.facing*168,0,168,height,0,0,168,height);
         expression(box,a,p);
         acting(box,a,p);
+        if (p.shades) shades(box,a,p);
     });
 }
 
@@ -185,6 +187,7 @@ function bones(box,p) {
 export function paint(ctx,a,image,p,guide=false) {
     if (p.runner) p=fitHeliaRunner(p);
     p=accent(a,p);
+    if (a.slug==='arsal') p=arsalSlide(p);
     const box=paintBox(ctx);
     const head=headPlacement(p,a);
     const {behind:far,backStride,headFirst}=heliaLayers(p);
@@ -201,6 +204,7 @@ export function paint(ctx,a,image,p,guide=false) {
     paintEffects(ctx,a,back,'back');
     const movingHair=streamingHair(a,p,head);
     if(movingHair&&!p.rear) hair(box,a,p,head);
+    if (p.salute) salute(box,a,p);
     if(!backStride) for(const row of p.arms) if(far(row)) paintArm(box,a,p,row,!p.frontal);
     paintLeg(box,a,p,swap?leg1:leg0,!p.frontal);
     paintLeg(box,a,p,swap?leg0:leg1,false);
@@ -218,6 +222,7 @@ export function paint(ctx,a,image,p,guide=false) {
     };
     if(raised) face();
     if(!backStride) for(const row of p.arms) if(!far(row)) paintArm(box,a,p,row,false);
+    if (p.salute) cuffLight(box,p);
     if(!raised) face();
     paintEffects(ctx,a,p,'front');
     if(guide) bones(box,p);
