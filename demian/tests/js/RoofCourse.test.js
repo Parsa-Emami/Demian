@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RoofCourse, ladder, hangDepth } from '../../resources/js/game/games/roofline/RoofCourse.js';
+import { RoofCourse, ladder, hangDepth, wallRails } from '../../resources/js/game/games/roofline/RoofCourse.js';
 import { roofPose } from '../../resources/js/game/games/roofline/RoofPose.js';
 import { ascent } from './fixtures/lantern-replay.mjs';
 
@@ -74,6 +74,61 @@ test('the red wall refuses a grip, a clear side permits a diagonal hop or a pull
     s.step({ x:-1, jump:true });
     assert.ok(s.vx < 0 && s.vy < 0);
     assert.equal(s.mode,'air');
+});
+
+test('both climbers brace below the red bricks, use the side rails and ease onto the ledge', () => {
+    for (const slug of ['helia','hannaneh']) for (const still of [false,true]) {
+        for (const x of [578,600,618.1,640]) {
+            const s=new RoofCourse();
+            s.x=x;
+            s.land(1);
+            let previous;
+            const step=input=>{
+                s.step(input);
+                if (s.mode==='ground') return;
+                const wrists=roofPose(s,slug,still).arms.map((arm,i)=>{
+                    const u=s.x+arm[4][0], v=s.y+arm[4][1];
+                    assert.ok(v>wallRails.bottom || v<wallRails.top || u<=wallRails.left || u>=wallRails.right);
+                    if (previous) assert.ok(Math.hypot(u-previous[i][0],v-previous[i][1])<6);
+                    for (const j of [2,3]) {
+                        const [a,b]=arm[j], [c,d]=arm[j+1];
+                        assert.ok(Math.hypot(a-c,b-d)<17.5);
+                    }
+                    return [u,v];
+                });
+                previous=wrists;
+            };
+            for (let i=0;i<36;i++) step({y:-1});
+            if (x>578 && x<640) {
+                assert.ok(s.refused && previous.every(([,v])=>v>wallRails.bottom));
+                for (let i=0;i<18;i++) step({x:x<609?-1:1});
+            }
+            for (let i=0;i<100 && s.mode!=='ground';i++) step({y:-1});
+            assert.equal(s.deck,2);
+            assert.equal(s.mode,'ground');
+        }
+    }
+});
+
+test('a catch beyond the wall keeps both hands on platform two when pulling up', () => {
+    for (const x of [814,842]) {
+        const s=new RoofCourse();
+        s.x=x;
+        s.grip(2);
+        const wrists=()=>roofPose(s,'helia').arms.map(arm=>arm[4]);
+        const grip=wrists();
+        advance(s,6,{y:-1});
+        assert.equal(s.mode,'mantle');
+        assert.deepEqual(wrists(),grip);
+        while (s.mode==='mantle') {
+            for (const [dx] of wrists()) {
+                assert.ok(Math.abs(dx)<32);
+                assert.ok(s.x+dx<=s.platforms[2].end);
+            }
+            s.step();
+        }
+        assert.equal(s.deck,2);
+    }
 });
 
 test('ladder slide reaches the lower landing without lowering the saved checkpoint', () => {

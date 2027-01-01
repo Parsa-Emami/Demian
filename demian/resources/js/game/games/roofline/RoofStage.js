@@ -1,4 +1,4 @@
-import { barred, clamp, ladder, smooth, wall } from './RoofCourse.js';
+import { clamp, ladder, smooth, wall, wallRails } from './RoofCourse.js';
 
 const ink = '#10192b';
 const brass = '#d29252';
@@ -133,12 +133,21 @@ function tower(c) {
     rect(c,wall.left,wall.top,wall.right-wall.left,wall.bottom-wall.top,'#192839');
     for(let y=wall.top;y<wall.bottom;y+=wall.pitch) {
         for(let x=wall.left;x<wall.right-20;x+=34) {
-            const blocked=barred(x+16,y);
-            rect(c,x+1,y,32,15,blocked?'#77363f':'#305462');
-            rect(c,x+1,y,32,2,blocked?'#e56b58':'#c9a66d');
-            rect(c,x+3,y+3,28,4,blocked?'#572e38':'#213847');
-            if (blocked) line(c,x+12,y+3,x+17,y+11,'#ffad86',1.8);
+            rect(c,x+1,y,32,15,'#305462');
+            rect(c,x+1,y,32,2,'#c9a66d');
+            rect(c,x+3,y+3,28,4,'#213847');
         }
+    }
+    const {left,right,top,bottom}=wallRails;
+    rect(c,left-4,top-4,right-left+8,bottom-top+8,ink);
+    for(let y=top;y+wall.pitch<=bottom;y+=wall.pitch) {
+        rect(c,left+4,y,right-left-8,15,'#77363f');
+        rect(c,left+4,y,right-left-8,2,'#e56b58');
+        line(c,left+12,y+4,left+17,y+11,'#ffad86',1.8);
+    }
+    for(const x of [left,right]) {
+        rect(c,x-2,top-4,4,bottom-top+8,brass);
+        rect(c,x-1,top-4,1,bottom-top+8,glow);
     }
     for(const x of [wall.left,wall.right]) rect(c,x-3,wall.top,6,196,'#a06a4d');
     for (const x of [ladder.x-16,ladder.x+16]) {

@@ -245,7 +245,22 @@
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
-    .boss-arena__status { max-width: min(65%, 36rem); }
+    .boss-arena__status {
+        inset-block: max(.35rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-bottom));
+        max-width: 54rem;
+        grid-template-rows: auto 1fr auto auto auto;
+        row-gap: .2rem;
+    }
+    .boss-arena__bar { gap: .12rem; padding: .2rem .5rem; font-size: .8rem; }
+    .boss-arena__bar progress { height: .25rem; }
+    .boss-arena__bar :is([data-player-hp], [data-boss-hp]) { height: .4rem; }
+    .boss-arena__status [data-boss-cue] { grid-row: 3; }
+    .boss-arena__status [data-boss-objective] { grid-row: 4; }
+    .boss-arena__status :is([data-boss-cue], [data-boss-objective]) { padding: .15rem .45rem; font-size: .8rem; }
+    .boss-arena__skills { grid-row: 5; gap: .15rem; font-size: .7rem; }
+    .boss-arena__skills span { padding: .08rem .2rem; }
+    [data-touch-ui="on"] .boss-arena__status :is(p, .boss-arena__skills) { margin: 0 14rem 0 8rem; }
+    [data-touch-ui="on"][data-touch-hand="left"] .boss-arena__status :is(p, .boss-arena__skills) { margin: 0 8rem 0 14rem; }
     .boss-arena__touch {
         --arena-stick-size: clamp(68px, calc(94px * var(--touch-stick-scale, 1)), 112px);
     }
