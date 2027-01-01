@@ -1,0 +1,1 @@
+import{t as e}from"./rolldown-runtime-CsN_8e7u.js";import{Li as t,Vi as n}from"./app-DAfJ5VxK.js";import{r,t as i}from"./PlayerPortrait-j1XA2l5V.js";function a(...e){return(n??i).bindPlayerPortrait(...e)}function o(){return(o=e((()=>{t(),r()})))()}export{o as n,a as t};

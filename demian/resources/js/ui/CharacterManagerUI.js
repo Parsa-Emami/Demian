@@ -60,6 +60,15 @@ export default class CharacterManagerUI {
                 this.pauseOrbit.closest('[data-screen="pause"]').append(this.orbit);
                 this.orbit.addEventListener('close', () => home.append(this.orbit), { once: true });
             }
+            const title = this.orbit.querySelector('h2');
+            title.firstChild.textContent = this.selectionName.textContent + ' ';
+            title.querySelector('small').textContent = this.selectionLatin.textContent;
+            this.orbit.querySelector('[data-orbit-status]').textContent = 'در حال آماده‌سازی ' + this.selectionName.textContent + '…';
+            this.orbit.querySelector('[data-orbit-angle]').value = '';
+            const canvas = this.orbit.querySelector('[data-orbit-canvas]');
+            canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+            for (const key of ['direction', 'pose', 'grounded', 'revision']) delete canvas.dataset[key];
+            for (const button of this.orbit.querySelectorAll('button:not([data-orbit-close])')) button.disabled = true;
             this.orbit.showModal();
             try {
                 const { showClassicCharacter } = await import('./ClassicCharacterViewer.js');

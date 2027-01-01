@@ -18,6 +18,16 @@ async function verify(page, phone) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(remote ? 90000 : 15000);
+    let loadingState;
+    if (!remote) await page.route('**/ClassicCharacterViewer-*.js', async route => {
+        loadingState = await page.locator('[data-helia-orbit]').evaluate(dialog => ({
+            visible: dialog.open,
+            close: !dialog.querySelector('[data-orbit-close]').disabled,
+            controls: dialog.querySelectorAll('button:enabled:not([data-orbit-close])').length,
+            stalePose: dialog.querySelector('[data-orbit-canvas]').hasAttribute('data-pose'),
+        }));
+        await route.continue();
+    }, { times: 1 });
     const item = selector => page.locator(selector);
     const press = selector => phone ? item(selector).tap() : item(selector).click();
     const lobby = (slug, name) => page.waitForFunction(([slug, name]) => {
@@ -87,6 +97,9 @@ async function verify(page, phone) {
         await checkSheet(slug);
         await press('[data-helia-view]');
         await orbit(slug);
+        if (!remote && slug === 'helia') {
+            assert.deepEqual(loadingState, { visible: true, close: true, controls: 0, stalePose: false });
+        }
         await press('[data-orbit-motion=run]');
         for (const dir of directions) {
             if (dir !== 's') await page.keyboard.press('ArrowRight');

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.58.1",
+  "version": "3.58.2",
   "major": 3,
   "minor": 58,
-  "patch": 1,
-  "sourceCommit": "4e778a8286f4876fa7a3e86e953792bdef23a1c1",
+  "patch": 2,
+  "sourceCommit": "f97b87e64e1bdc56b7ba179fe2ee2e56b334424e",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "patch",
@@ -2678,20 +2678,38 @@
     },
     {
       "version": "3.58.1",
-      "sourceCommit": "4e778a8286f4876fa7a3e86e953792bdef23a1c1",
+      "sourceCommit": "1a0f181c0318d37acf40824b8b606819a3ae4e67",
       "bumpType": "patch",
-      "integratedAt": "2027-01-01T16:02:00+03:30",
-      "includedPRs": [],
+      "integratedAt": "2027-01-01T16:04:25+03:30",
+      "includedPRs": [
+        376
+      ],
       "features": [],
       "characterUpdates": [
         "fix(arsal): match Helia’s native head and shoulder motion in the main lobby"
+      ],
+      "fixes": [
+        "chore(playable): publish corrected Arsal poses in 3.58.1"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.58.2",
+      "sourceCommit": "f97b87e64e1bdc56b7ba179fe2ee2e56b334424e",
+      "bumpType": "patch",
+      "integratedAt": "2027-01-01T16:40:13+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "fix(lobby): enable movement controls only when the character viewer is ready"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "0b797508e2de2595",
+  "releaseId": "83349270a662dace",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2707,5 +2725,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T16:02:00+03:30"
+  "buildTimestamp": "2027-01-01T16:40:13+03:30"
 }
