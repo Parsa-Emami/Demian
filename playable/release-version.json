@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.56.1",
+  "version": "3.57.0",
   "major": 3,
-  "minor": 56,
-  "patch": 1,
-  "sourceCommit": "bbcd53a0bc7863e9a3fa3e4b3ad0f02458fc2d8a",
+  "minor": 57,
+  "patch": 0,
+  "sourceCommit": "8699e651e0a6ce6367a2880e1e9c2f9f40c51ed6",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2625,18 +2625,36 @@
     },
     {
       "version": "3.56.1",
-      "sourceCommit": "bbcd53a0bc7863e9a3fa3e4b3ad0f02458fc2d8a",
+      "sourceCommit": "59cfdef87c76de0922fb0aa9c3f03013cd399cb0",
       "bumpType": "patch",
-      "integratedAt": "2027-01-01T11:07:34+03:30",
-      "includedPRs": [],
+      "integratedAt": "2027-01-01T11:18:00+03:30",
+      "includedPRs": [
+        373
+      ],
       "features": [],
+      "characterUpdates": [],
+      "fixes": [
+        "chore(playable): refresh Practice metadata and compatibility history for 3.56.1"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.57.0",
+      "sourceCommit": "8699e651e0a6ce6367a2880e1e9c2f9f40c51ed6",
+      "bumpType": "minor",
+      "integratedAt": "2027-01-01T12:31:08+03:30",
+      "includedPRs": [],
+      "features": [
+        "feat(arsal): tailor the Classic look and add the Deadpan Focus slide"
+      ],
       "characterUpdates": [],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "d0c8155d054305ea",
+  "releaseId": "0c8a5f445170192f",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2652,5 +2670,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T11:07:34+03:30"
+  "buildTimestamp": "2027-01-01T12:31:08+03:30"
 }
