@@ -1,9 +1,10 @@
+import { cardSource } from './lobby-art.mjs';
 import { benchmarks } from './lock.mjs';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { build } from 'vite';
-import { subjects } from './subjects.mjs';
+import { subjects } from './released-subjects.mjs';
 import { buildMotion } from './timeline.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -36,7 +37,7 @@ export async function renderLab(output, site, external=false) {
     for(const actor of [...cast,...references]) {
         const path=actor.baseline?'assets/classic/'+actor.slug+'/17.0/portrait.webp':'cards/'+actor.slug+'-tile.webp';
         actor.thumbnail=external?(actor.baseline?path:'ensemble/'+path)
-            :'data:image/webp;base64,'+readFileSync(join(actor.baseline?directory:import.meta.dirname,path)).toString('base64');
+            :'data:image/webp;base64,'+readFileSync(actor.baseline ? join(directory,path) : cardSource(actor.slug+'-tile.webp')).toString('base64');
     }
     if (external) {
         for (const actor of cast) actor.texture='ensemble/'+actor.slug+'.webp';

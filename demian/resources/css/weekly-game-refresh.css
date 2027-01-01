@@ -349,7 +349,7 @@
     font: 700 .88rem/1.35 Vazirmatn, sans-serif;
     cursor: pointer;
 }
-.manager-shell .helia-view { justify-self: start; margin-top: 3px; }
+.manager-shell .helia-view { justify-self: start; margin-bottom: 12px; }
 .manager-shell .helia-view[hidden], .manager-shell .helia-orbit:not([open]) { display: none; }
 .manager-shell .helia-orbit[open] {
     position: fixed;
@@ -424,106 +424,56 @@
 .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero[data-selected-slug="arsal"]:not([hidden]) {
     background: radial-gradient(ellipse at 32% 54%, #eeba7c, #88484a 48%, #2c1c2a 92%);
 }
-.character-selection__actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.manager-shell .character-selection__actions .helia-view:not([hidden]) {
-    flex: 1 0 auto;
-    margin: 0;
-    padding-inline: 8px;
-    font-size: clamp(.76rem, 2vw, .88rem);
+/* Let the three-card picker fit its content. The full gallery needs its own scroll area. */
+.manager-shell[data-shell-screen="cafe-menu"][data-sidebar-state="expanded"] .manager-sidebar:has([data-cast-entry]) {
+    height: auto;
+    max-height: 88dvh;
+}
+.manager-shell[data-shell-screen="cafe-menu"] .manager-sidebar:has([data-cast-entry]) .manager-sidebar__scroll {
+    height: auto;
+    max-height: inherit;
+}
+@media (min-width: 540px) and (max-width: 719px) and (orientation: landscape) {
+    .manager-shell[data-shell-screen="cafe-menu"] .manager-sidebar:has([data-cast-entry]) { width: 96vw; }
+    .manager-shell[data-shell-screen="cafe-menu"] [data-cast-entry] + .character-selection {
+        grid-template-columns: 1.2fr 1fr;
+        align-items: center;
+    }
+    .manager-shell [data-cast-entry] + .character-selection .character-selection__hero { grid-area: 1 / 2; }
+    .manager-shell [data-cast-entry] + .character-selection .character-selection__caption strong { font-size: 1.25rem; }
+    .manager-shell [data-cast-entry] + .character-selection .character-selection__caption small { display: none; }
 }
 @media (min-width: 720px) {
-    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero:has(.character-selection__actions) {
-        height: clamp(150px, 90dvh - 146px, 574px);
+    .manager-shell[data-shell-screen="cafe-menu"] [data-cast-entry] + .character-selection { align-items: center; }
+    .manager-shell[data-shell-screen="cafe-menu"] [data-cast-entry] + .character-selection .character-selection__hero:not([hidden]) {
+        height: clamp(150px, 88dvh - 150px, 355px);
+        top: 0;
+    }
+    .manager-shell[data-shell-screen="cafe-menu"] [data-cast-entry] + .character-selection .character-selection__caption {
+        padding-block: 8px 15px;
     }
     .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero[data-selected-slug="arsal"]:not([hidden]) {
         background: radial-gradient(ellipse at 50% 35%, #f3c487, #844247 48%, #241c2b 85%);
     }
 }
 @media (min-width: 720px) and (max-height: 520px) {
-    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero:has(.character-selection__actions) {
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero:not([hidden]) {
         grid-template: 100% / 50% 50%;
     }
-    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero:has(.character-selection__actions) .character-selection__stage {
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__hero:not([hidden]) .character-selection__stage {
         grid-area: 1 / 2;
     }
-    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__caption:has(.character-selection__actions) {
+    .manager-shell[data-shell-screen="cafe-menu"] .character-selection__caption {
         padding: 4px 8px;
         gap: 3px;
     }
-    .character-selection__caption:has(.character-selection__actions) small { display: none; }
-    .manager-shell .character-selection__caption:has(.character-selection__actions) strong { font-size: 1.4rem; }
-    .manager-shell .character-selection__actions .helia-view:not([hidden]) { font-size: .76rem; }
+    .character-selection__caption small { display: none; }
+    .manager-shell .character-selection__caption strong { font-size: 1.4rem; }
 }
 @media (max-width: 719px) {
-    .manager-shell .character-selection__caption:has(.character-selection__actions) {
+    .manager-shell .character-selection__caption {
         padding: 12px 12px 12px 0;
     }
-}
-.manager-shell [data-sheet-dialog][open] {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: min(96vw, 1120px);
-    max-width: 96vw;
-    max-height: 94dvh;
-    padding: 0;
-    border: 1px solid var(--cast-gold);
-    border-radius: 20px 5px;
-    background: linear-gradient(125deg, #152e36, #0b1423);
-    color: var(--cast-paper);
-    box-shadow: 0 24px 80px #08070bbc;
-    overscroll-behavior: contain;
-}
-[data-sheet-dialog]::backdrop { background: #080811e6; }
-[data-sheet-dialog] :is(header, footer) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px clamp(8px, 2vw, 18px);
-}
-[data-sheet-dialog] h2 { flex: 1; font-size: clamp(1rem, 2.6vw, 1.25rem); font-weight: 800; }
-[data-sheet-dialog] :is(button, a:not([hidden])) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding-inline: 12px;
-    font-size: .84rem;
-    font-weight: 700;
-    color: var(--cast-gold);
-    cursor: pointer;
-}
-[data-sheet-dialog] button {
-    border: 1px solid var(--cast-line);
-    border-radius: 24px;
-    background: var(--opal-ink);
-}
-[data-sheet-dialog] button[aria-pressed="true"] { background: var(--cast-gold); color: var(--opal-ink); }
-[data-sheet-dialog] button[data-sheet-close] { padding: 0; width: 44px; font: 1.6rem/1 system-ui; }
-[data-sheet-dialog] footer { justify-content: center; }
-[data-sheet-dialog] a:hover { text-decoration: underline; }
-[data-sheet-dialog] :focus-visible { outline: 2px solid #ffdfa3; outline-offset: -3px; }
-[data-sheet-dialog] .sheet-viewport {
-    height: min(72vw, 840px, 94dvh - 112px);
-    overflow: auto;
-    background: #080e20;
-    overscroll-behavior: contain;
-    touch-action: pan-x pan-y pinch-zoom;
-    scrollbar-color: #916d45 transparent;
-}
-[data-sheet-dialog] [role="status"]:not(:empty) { display: grid; place-items: center; height: 100%; }
-[data-sheet-dialog] img:not([hidden]) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    cursor: zoom-in;
-}
-[data-sheet-dialog] .is-enlarged img:not([hidden]) {
-    width: min(300%, 1448px);
-    height: auto;
-    max-width: none;
-    cursor: zoom-out;
 }
 @media (max-height: 500px) {
     .manager-shell .helia-orbit[open] { width: min(94vw, 750px); grid-template-columns: 44% 56%; grid-template-rows: auto 1fr; }

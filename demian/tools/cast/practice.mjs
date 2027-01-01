@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { buildMotion } from './timeline.mjs';
 import { motionCounts } from './motion-counts.mjs';
 import { renderLab } from './build.mjs';
-import { subjects } from './subjects.mjs';
+import { subjects } from './released-subjects.mjs';
 
 process.env.VITE_DEMIAN_COMBAT_PREVIEW="1";
 const root=resolve(import.meta.dirname,'../..');
@@ -102,8 +102,15 @@ if (!publish) for(const file of ['Start-Demian.cmd','README.fa.txt','serve.mjs']
     if(basename(target)==='Practice' && (!existsSync(launcher) || read(launcher)===original)) writeFileSync(launcher,original);
 }
 
+const roofline = join(import.meta.dirname,'roofline.mjs');
+const routeArt = {
+    name:'roofline-character-art', enforce:'pre',
+    resolveId(id, importer) {
+        if (importer===roofline && id==='./subjects.mjs') return join(import.meta.dirname,'released-subjects.mjs');
+    },
+};
 const route = await build({root,configFile:false,publicDir:false,base:'./',mode:'production',logLevel:'error',
-    build:{outDir:buildDir,emptyOutDir:false,rolldownOptions:{input:join(import.meta.dirname,'roofline.mjs'),
+    plugins:[routeArt], build:{outDir:buildDir,emptyOutDir:false,rolldownOptions:{input:roofline,
         output:{entryFileNames:'assets/roofline-[hash].js'}}}});
 const routeEntry = route.output.find(row=>row.isEntry).fileName;
 const routeFont = readdirSync(join(buildDir,'assets')).find(name=>name.startsWith('vazirmatn-arabic-700-normal-'));

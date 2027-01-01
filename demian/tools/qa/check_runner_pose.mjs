@@ -61,7 +61,7 @@ async function sampleRun(styled) {
 }
 
 const ensemble=process.argv.includes('--ensemble');
-const skins=ensemble?(await import('../cast/subjects.mjs')).subjects:[];
+const skins=ensemble?(await import('../cast/released-subjects.mjs')).subjects:[];
 const filter=process.env.DEMIAN_LOOKS?.split(',');
 async function capture(browser, url, slug, mobile) {
     const skin=skins.find(a=>a.slug===slug);

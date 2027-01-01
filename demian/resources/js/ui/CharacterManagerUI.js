@@ -1,6 +1,5 @@
 import { chooseLook, lobbyCards, lobbyEnabled } from './LobbyLooks.js';
 import { arsal, displayedLook } from '../game/characters/FeaturedLook.js';
-import { mountCharacterSheet } from './CharacterSheet.js';
 import { bindCastImage, classicArt, selectionPortrait } from './HeliaSelectionPortrait.js';
 import { UI_LAYER, assignUiLayer } from '../game/ui/UiLayer.js';
 import CharacterPreviewRenderer from './CharacterPreviewRenderer.js';
@@ -43,23 +42,16 @@ export default class CharacterManagerUI {
         this.selectedAnnouncement = root.querySelector('[data-character-selection-live]');
         this.rosterCount = root.querySelector('[data-roster-count]');
         this.lobbyLooks = lobbyEnabled();
-        if (this.lobbyLooks) this.showSheetFor = mountCharacterSheet(root);
         this.selectionHero = root.querySelector('[data-selection-hero]');
         this.orbit = root.querySelector('[data-helia-orbit]');
-        this.orbitButton = root.querySelector('[data-helia-view]');
         this.orbitSerial = 0;
         this.orbitClose = () => this.orbit.close();
         this.orbit?.querySelector('[data-orbit-close]').addEventListener('click', this.orbitClose);
         this.pauseOrbit = root.querySelector('[data-pause-orbit]');
-        this.openOrbit = async event => {
+        this.openOrbit = async () => {
             if (!this.orbit || this.orbit.open) return;
             const serial = ++this.orbitSerial;
             this.orbitSlug = this.displayedSlug;
-            if (event?.currentTarget === this.pauseOrbit && this.pauseOrbit) {
-                const home = this.orbit.parentNode;
-                this.pauseOrbit.closest('[data-screen="pause"]').append(this.orbit);
-                this.orbit.addEventListener('close', () => home.append(this.orbit), { once: true });
-            }
             const title = this.orbit.querySelector('h2');
             title.firstChild.textContent = this.selectionName.textContent + ' ';
             title.querySelector('small').textContent = this.selectionLatin.textContent;
@@ -80,7 +72,6 @@ export default class CharacterManagerUI {
                 if (serial === this.orbitSerial) this.orbit.close();
             }
         };
-        this.orbitButton?.addEventListener('click', this.openOrbit);
         this.pauseOrbit?.addEventListener('click', this.openOrbit);
         this.selectionArt = root.querySelector('[data-selection-art]');
         this.selectionName = root.querySelector('[data-selection-name]');
@@ -543,7 +534,6 @@ export default class CharacterManagerUI {
         const slug = String(record.slug ?? '').trim().toLowerCase();
         const featured = this.lobbyLooks && slug === arsal.slug;
         const builtin = featured || BUILTIN_CHARACTER_SLUGS.includes(slug);
-        this.showSheetFor?.(slug);
         this.displayedSlug = slug;
         const figure = lobby?.querySelector('[data-lobby-figure]');
         if (figure) {
@@ -557,7 +547,6 @@ export default class CharacterManagerUI {
             ? resolveCharacterAssetUrl(entry.selectionPortrait) : null;
         if (this.selectionHero) {
             this.selectionHero.hidden = !builtin;
-            if (this.orbitButton) this.orbitButton.hidden = !builtin;
             if (this.pauseOrbit) this.pauseOrbit.hidden = !builtin;
             if (this.orbit?.open && (!builtin || slug !== this.orbitSlug)) this.orbit.close();
             if (builtin) {
@@ -669,7 +658,6 @@ export default class CharacterManagerUI {
     dispose() {
         this.orbitSerial++;
         this.orbit?.querySelector('[data-orbit-close]').removeEventListener('click', this.orbitClose);
-        this.orbitButton?.removeEventListener('click', this.openOrbit);
         this.pauseOrbit?.removeEventListener('click', this.openOrbit);
         if (this.orbit?.open) this.orbit.close();
         this.root.removeEventListener('sidebar:changed', this.onSidebarChanged);

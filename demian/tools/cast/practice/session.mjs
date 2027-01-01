@@ -1,4 +1,4 @@
-import { subjects } from '../subjects.mjs';
+import { subjects } from '../released-subjects.mjs';
 
 const query = new URLSearchParams(location.search);
 const preference='demian.practice.classic.look';

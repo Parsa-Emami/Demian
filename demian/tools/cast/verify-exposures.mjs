@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { buildMotion } from './timeline.mjs';
 import { samplePose } from './poses.mjs';
-import { subjects } from './subjects.mjs';
+import { subjects } from './released-subjects.mjs';
 
 const motion=buildMotion();
 const poses=[
@@ -18,7 +18,7 @@ const poses=[
     return {...samplePose(motion,clip,tick),x:0,y:0};
 });
 const cast=subjects.map(actor=>({...actor,texture:'data:image/webp;base64,'+
-    readFileSync(join(import.meta.dirname,'heads',actor.slug+'.webp')).toString('base64')}));
+    readFileSync(join(import.meta.dirname,'../..',actor.source)).toString('base64')}));
 const entry=join(import.meta.dirname,'verify-entry.mjs');
 const bundle=await build({configFile:false,publicDir:false,logLevel:'error',plugins:[{
     name:'verify-exposures',

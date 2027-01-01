@@ -51,22 +51,6 @@ async function verify(page, phone) {
             document.querySelector('[data-helia-orbit][open] h2 small')?.textContent === name
             && document.querySelector('[data-orbit-jump]:enabled') !== null, slug.toUpperCase());
     };
-    const checkSheet = async slug => {
-        await press('[data-character-sheet]');
-        const sheet = item('[data-sheet-dialog][open] img');
-        await sheet.waitFor();
-        assert.ok(await sheet.evaluate((image, slug) => image.src.endsWith('ensemble/' + slug + '-sheet.webp')
-            && image.naturalWidth > 1000 && image.clientWidth > 0, slug));
-        assert.equal(await item('[data-sheet-motion]').getAttribute('href'), 'cast.html#' + slug);
-        assert.equal(await item('[data-sheet-slide]').isVisible(), slug === 'arsal');
-        if (slug === 'arsal') {
-            assert.equal(await item('[data-sheet-slide]').getAttribute('href'), 'cast.html?pose=slide#arsal');
-            await press('[data-sheet-zoom]');
-            assert.equal(await item('[data-sheet-zoom]').getAttribute('aria-pressed'), 'true');
-            await page.keyboard.press('Escape');
-        } else await press('[data-sheet-close]');
-        await sheet.waitFor({ state: 'hidden' });
-    };
     await page.goto(home);
     await lobby(...cast[0]);
     assert.equal(await page.evaluate(() => window.demianGameApplication.leaderboards.connected), false);
@@ -94,8 +78,12 @@ async function verify(page, phone) {
                 && hero.querySelector('[data-selection-latin]').textContent === slug.toUpperCase();
         }, [slug, name]);
         assert.equal(new URL(page.url()).pathname, new URL(home).pathname);
-        await checkSheet(slug);
-        await press('[data-helia-view]');
+        assert.equal(await item('[data-selection-hero] button, .character-selection dialog').count(), 0);
+        await press('.character-sheet-close');
+        await page.evaluate(async () => window.demianGameApplication.launchGame('dino-run', { seed: 127 }));
+        await page.waitForFunction(() => window.demianGameApplication.sessionState === 'playing');
+        await page.keyboard.press('Escape');
+        await press('[data-pause-orbit]');
         await orbit(slug);
         if (!remote && slug === 'helia') {
             assert.deepEqual(loadingState, { visible: true, close: true, controls: 0, stalePose: false });
@@ -109,7 +97,8 @@ async function verify(page, phone) {
         await item('[data-orbit-canvas][data-grounded=false]').waitFor();
         await item('[data-orbit-canvas][data-grounded=true]').waitFor();
         await press('[data-orbit-close]');
-        await press('.character-sheet-close');
+        await press('[data-screen=pause] [data-shell-action=exit-game]');
+        await lobby(slug, name);
     }
     assert.equal(tiles.size, cast.length);
     await page.reload();

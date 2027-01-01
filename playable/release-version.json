@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "3.58.2",
+  "version": "3.59.0",
   "major": 3,
-  "minor": 58,
-  "patch": 2,
-  "sourceCommit": "f97b87e64e1bdc56b7ba179fe2ee2e56b334424e",
+  "minor": 59,
+  "patch": 0,
+  "sourceCommit": "20580c7fd1bf726aae6131ba64c9905708fe0659",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
-  "bumpType": "patch",
+  "bumpType": "minor",
   "changelog": [
     {
       "version": "2.2.0",
@@ -2696,20 +2696,37 @@
     },
     {
       "version": "3.58.2",
-      "sourceCommit": "f97b87e64e1bdc56b7ba179fe2ee2e56b334424e",
+      "sourceCommit": "629da02e1bed36c07b7c5856877553da53f4067f",
       "bumpType": "patch",
-      "integratedAt": "2027-01-01T16:40:13+03:30",
+      "integratedAt": "2027-01-01T16:43:03+03:30",
+      "includedPRs": [
+        377
+      ],
+      "features": [],
+      "characterUpdates": [
+        "chore(playable): ship the touch-ready character viewer in 3.58.2",
+        "fix(lobby): enable movement controls only when the character viewer is ready"
+      ],
+      "fixes": [],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.59.0",
+      "sourceCommit": "20580c7fd1bf726aae6131ba64c9905708fe0659",
+      "bumpType": "minor",
+      "integratedAt": "2027-01-01T17:16:13+03:30",
       "includedPRs": [],
       "features": [],
       "characterUpdates": [
-        "fix(lobby): enable movement controls only when the character viewer is ready"
+        "feat(arsal): rebuild directional art and simplify character selection"
       ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "83349270a662dace",
+  "releaseId": "771c9565127c8d42",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2725,5 +2742,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T16:40:13+03:30"
+  "buildTimestamp": "2027-01-01T17:16:13+03:30"
 }

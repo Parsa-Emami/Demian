@@ -1,5 +1,5 @@
 import SidebarController from '../../../resources/js/ui/SidebarController.js';
-import { subjects } from '../subjects.mjs';
+import { subjects } from '../released-subjects.mjs';
 import { look, studio } from './session.mjs';
 import './sidebar.css';
 
