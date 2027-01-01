@@ -4,7 +4,7 @@ import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { pair } from './lock.mjs';
-import { subjects, directions } from './subjects.mjs';
+import { subjects, directions } from './released-subjects.mjs';
 
 const file = resolve(process.argv[2] ?? 'storage/app/qa/cast-3481/index.html');
 const out = dirname(file);

@@ -1,3 +1,4 @@
+import { cardSource } from './lobby-art.mjs';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -6,7 +7,7 @@ import { REFERENCE_CLIPS } from '../../resources/js/game/combat/CombatReferenceC
 import { leftWrist } from '../../resources/js/game/rendering2d/ClassicDetails.js';
 import { buildMotion } from './timeline.mjs';
 import { samplePose } from './poses.mjs';
-import { subjects, directions } from './subjects.mjs';
+import { subjects, directions } from './released-subjects.mjs';
 import { pair, benchmarks } from './lock.mjs';
 
 const site=resolve(process.argv[2] ?? 'storage/app/qa/ensemble/Practice');
@@ -79,7 +80,7 @@ for(const actor of roster){
         :['portrait','nocturne'].map(part=>'assets/classic/'+slug+'/17.0/'+part+'.webp');
     const presentation=art.map(path=>{
         const sha256=digest(join(site,path));
-        if(candidate) assert.equal(sha256,digest(join(import.meta.dirname,'cards',basename(path))));
+        if(candidate) assert.equal(sha256,digest(cardSource(basename(path))));
         return {path,sha256};
     });
     const games={};

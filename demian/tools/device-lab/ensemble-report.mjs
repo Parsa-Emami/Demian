@@ -5,7 +5,7 @@ import { evaluateDeviceQaTargets } from '../../resources/js/game/performance/Dev
 import { createHash } from 'node:crypto';
 import { displayStats } from './ensemble-display.mjs';
 import { benchmarks, pair } from '../cast/lock.mjs';
-import { subjects } from '../cast/subjects.mjs';
+import { subjects } from '../cast/released-subjects.mjs';
 import { practiceRoutes } from './verify-route.mjs';
 
 export const roster = [...pair, ...subjects].map(row => row.slug);

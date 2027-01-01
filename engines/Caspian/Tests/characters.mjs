@@ -42,10 +42,15 @@ async function exercise(slug, mobile, mode) {
             assert.ok(urls.includes('assets/classic/'+slug+'/17.0/nocturne.webp'));
             await page.screenshot({path:resolve(dest,'lobby.jpg')});
             await page.locator('.menu-character-button').click();
-            await page.locator('[data-helia-view]').waitFor({state:'visible'});
+            await page.locator('[data-selection-hero][data-selected-slug="' + slug + '"]').waitFor();
+            assert.equal(await page.locator('[data-selection-hero] button, .character-selection dialog').count(),0);
             assert.equal(await page.locator('[data-cast-choice],meta[name="demian-cast"]').count(),0);
             await page.screenshot({path:resolve(dest,'choice.jpg')});
-            await page.locator('[data-helia-view]').click();
+            await page.locator('.character-sheet-close').click();
+            await page.evaluate(async()=>window.demianGameApplication.launchGame('dino-run',{seed:127}));
+            await page.waitForFunction(()=>window.demianGameApplication.sessionState==='playing');
+            await page.keyboard.press('Escape');
+            await page.locator('[data-pause-orbit]').click();
             const canvas = page.locator('[data-orbit-canvas]');
             await page.waitForFunction(()=>document.querySelector('[data-orbit-canvas]')?.dataset.revision==='17.0');
             await page.locator('[data-orbit-motion="run"]').click();

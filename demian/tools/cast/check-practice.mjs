@@ -4,7 +4,7 @@ import { resolve,join,basename } from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
-import { subjects } from './subjects.mjs';
+import { subjects } from './released-subjects.mjs';
 import { pair } from './lock.mjs';
 
 const root=resolve(process.argv[2] ?? 'storage/app/qa/ensemble/Practice');
@@ -17,7 +17,7 @@ const filter=process.env.DEMIAN_LOOKS?.split(',');
 const views=process.env.DEMIAN_VIEWS?.split(',') ?? ['normal','save'];
 const server=serveLoadingSite(root);
 const metadata=JSON.parse(readFileSync(join(root,'ensemble.json')));
-assert.deepEqual(metadata.skins.map(row=>row.slug),subjects.map(row=>row.slug));
+assert.deepEqual(metadata.skins, subjects.map(({slug,sheetSha256,stripSha256}) => ({slug,sheetSha256,stripSha256})));
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const origin='http://127.0.0.1:'+server.address().port;

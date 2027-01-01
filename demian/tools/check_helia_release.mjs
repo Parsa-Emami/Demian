@@ -78,8 +78,25 @@ try {
         await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
         const press = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
         assert.equal(await page.locator('[name=worldCharacters],[name=heliaTravel],[data-orbit-use]').count(), 0);
-        await press('.menu-character-button');
-        await press('[data-helia-view]');
+        const inspectPlayer = async slug => {
+            await press('.menu-character-button');
+            await page.locator('[data-selection-hero][data-selected-slug="' + slug + '"]').waitFor();
+            assert.equal(await page.locator('[data-selection-hero] button, .character-selection dialog').count(), 0);
+            await press('.character-sheet-close');
+            await page.locator('[data-character-manager][data-sidebar-state=collapsed]').waitFor();
+            await page.evaluate(async () => {
+                const app = window.demianGameApplication;
+                app.settings.update({ worldCharacters: 'on', heliaTravel: 'float' });
+                await app.launchGame('open-world');
+            });
+            await page.waitForFunction(expected => {
+                const game = window.demianGameApplication.activeGame;
+                return game?.firstFrameRendered && game.characterManager.activeEntity?.atlas?.meta?.slug === expected;
+            }, slug);
+            await page.keyboard.press('Escape');
+            await press('[data-pause-orbit]');
+        };
+        await inspectPlayer('helia');
         const viewer = page.locator('[data-orbit-canvas]');
         const revision = await page.evaluate(() => document.querySelector('meta[name="demian-helia-classic"]')?.content);
         if (revision) {
@@ -103,17 +120,8 @@ try {
         }
         await page.screenshot({path: resolve(out, 'viewer-' + width + '.png')});
         await press('[data-orbit-close]');
-        await page.keyboard.press('Escape');
-        await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
-        await page.evaluate(async () => {
-            const app = window.demianGameApplication;
-            app.settings.update({ worldCharacters: 'on', heliaTravel: 'float' });
-            await app.launchGame('open-world');
-        });
-        await page.waitForFunction(() => {
-            const game = window.demianGameApplication.activeGame;
-            return game?.firstFrameRendered && game.characterManager.activeEntity?.atlas?.meta?.slug === 'helia';
-        });
+        await press('[data-screen=pause] [data-shell-action=resume]');
+        await page.waitForFunction(() => window.demianGameApplication.sessionState === 'playing');
         if (revision) {
             await page.waitForFunction(expected => window.demianGameApplication.activeGame.characterManager
                 .activeEntity.atlas.meta.classicRevision === expected, revision);
@@ -157,8 +165,7 @@ try {
             await page.reload();
             await page.waitForFunction(() => window.demianGameApplication?.sessionState === 'menu');
             await page.waitForFunction(() => document.querySelector('[data-lobby-active-avatar]').src.endsWith('/hannaneh/17.0/portrait.webp'));
-            await press('.menu-character-button');
-            await press('[data-helia-view]');
+            await inspectPlayer('hannaneh');
             await page.waitForFunction(expected => document.querySelector('[data-orbit-canvas]').dataset.revision === expected, revision);
             assert.equal(await page.locator('#helia-orbit-title small').textContent(), 'HANNANEH');
             for (const direction of ['s','se','e','ne','n','nw','w','sw']) {
@@ -167,8 +174,8 @@ try {
             }
             await page.screenshot({path: resolve(out, 'hannaneh-viewer-' + width + '.png')});
             await press('[data-orbit-close]');
-            await page.keyboard.press('Escape');
-            await page.waitForFunction(() => document.querySelector('[data-character-manager]').dataset.sidebarState === 'collapsed');
+            await press('[data-screen=pause] [data-shell-action=exit-game]');
+            await page.waitForFunction(() => window.demianGameApplication.sessionState === 'menu');
             await page.evaluate(async () => window.demianGameApplication.launchGame('dino-run'));
             await page.waitForFunction(() => {
                 const avatar = window.demianGameApplication.activeGame?.avatar;

@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
 import { pair } from './lock.mjs';
-import { subjects } from './subjects.mjs';
+import { subjects } from './released-subjects.mjs';
 
 const cwd=resolve(process.argv[2]);
 const out=resolve(cwd,'../picker-checks');
@@ -124,10 +124,18 @@ try {
             assert.ok(await page.locator('[data-look-choice=mojtaba][aria-pressed=true]').isVisible());
             await verifyCards(page);
             await page.screenshot({path:join(out,tag+'.png')});
-            await page.locator('[data-helia-view]').click();
+            assert.equal(await page.locator('[data-selection-hero] button, .character-selection dialog').count(),0);
+            await page.locator('.character-sheet-close').click();
+            await page.evaluate(async()=>window.demianGameApplication.launchGame('dino-run',{seed:127}));
+            await page.waitForFunction(()=>window.demianGameApplication.sessionState==='playing');
+            await page.keyboard.press('Escape');
+            await page.locator('[data-pause-orbit]').click();
             await page.locator('[data-orbit-canvas][data-direction]').waitFor();
             assert.equal(await page.locator('[data-helia-orbit] h2 small').innerText(),'MOJTABA');
             await page.locator('[data-orbit-close]').click();
+            await page.locator('[data-screen=pause] [data-shell-action=exit-game]').click();
+            await ready('mojtaba');
+            await open();
             const other=mobile?'yalda':'hannaneh';
             const choice=page.locator('[data-look-choice='+other+']');
             if(mobile)await choice.tap();

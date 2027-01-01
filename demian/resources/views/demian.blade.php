@@ -261,38 +261,11 @@
                                 <small>شخصیت منتخب</small>
                                 <strong data-selection-name></strong>
                                 <span data-selection-latin dir="ltr"></span>
-                                <button type="button" class="helia-view" data-helia-view aria-haspopup="dialog" hidden>نمای هشت‌جهته</button>
                             </figcaption>
                             <div class="character-selection__stage" aria-hidden="true">
                                 <img data-selection-art alt="" loading="lazy" decoding="async">
                             </div>
                         </figure>
-                        <dialog class="helia-orbit" data-helia-orbit aria-labelledby="helia-orbit-title" dir="rtl">
-                            <header>
-                                <h2 id="helia-orbit-title">هلیا <small lang="en" dir="ltr">HELIA</small></h2>
-                                <button type="button" data-orbit-close aria-label="بستن نمای شخصیت" autofocus>×</button>
-                            </header>
-                            <div class="helia-orbit__stage">
-                                <canvas width="840" height="960" data-orbit-canvas tabindex="0" aria-label="هلیا، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن"></canvas>
-                                <output data-orbit-angle dir="ltr"></output>
-                                <button type="button" data-orbit-focus aria-pressed="false">نمای چهره</button>
-                            </div>
-                            <footer>
-                                <p data-orbit-status role="status">در حال آماده‌سازی هلیا…</p>
-                                <div role="group" aria-label="نوع حرکت">
-                                    <button type="button" data-orbit-motion="idle" aria-pressed="true">ایستادن</button>
-                                    <button type="button" data-orbit-motion="walk" aria-pressed="false">راه رفتن</button>
-                                    <button type="button" data-orbit-motion="run" aria-pressed="false">دویدن</button>
-                                    <button type="button" data-orbit-motion="sprint" aria-pressed="false">سرعتی</button>
-                                </div>
-                                <div>
-                                    <button type="button" data-orbit-jump>پرش</button>
-                                    <button type="button" data-orbit-spin aria-pressed="false">چرخش</button>
-                                    <button type="button" data-orbit-reset>روبه‌رو</button>
-                                </div>
-                            </footer>
-                        </dialog>
-
                         <div
                             data-character-list
                             class="character-selection-rail character-portrait-grid mt-4"
@@ -691,6 +664,31 @@
                         </div>
                         <small>ESC برای ادامه</small>
                     </div>
+                    <dialog class="helia-orbit" data-helia-orbit aria-labelledby="helia-orbit-title" dir="rtl">
+                        <header>
+                            <h2 id="helia-orbit-title">هلیا <small lang="en" dir="ltr">HELIA</small></h2>
+                            <button type="button" data-orbit-close aria-label="بستن نمای شخصیت" autofocus>×</button>
+                        </header>
+                        <div class="helia-orbit__stage">
+                            <canvas width="840" height="960" data-orbit-canvas tabindex="0" aria-label="هلیا، برای چرخاندن بکش یا از کلیدهای جهت استفاده کن"></canvas>
+                            <output data-orbit-angle dir="ltr"></output>
+                            <button type="button" data-orbit-focus aria-pressed="false">نمای چهره</button>
+                        </div>
+                        <footer>
+                            <p data-orbit-status role="status">در حال آماده‌سازی هلیا…</p>
+                            <div role="group" aria-label="نوع حرکت">
+                                <button type="button" data-orbit-motion="idle" aria-pressed="true">ایستادن</button>
+                                <button type="button" data-orbit-motion="walk" aria-pressed="false">راه رفتن</button>
+                                <button type="button" data-orbit-motion="run" aria-pressed="false">دویدن</button>
+                                <button type="button" data-orbit-motion="sprint" aria-pressed="false">سرعتی</button>
+                            </div>
+                            <div>
+                                <button type="button" data-orbit-jump>پرش</button>
+                                <button type="button" data-orbit-spin aria-pressed="false">چرخش</button>
+                                <button type="button" data-orbit-reset>روبه‌رو</button>
+                            </div>
+                        </footer>
+                    </dialog>
                 </section>
 
                 <section

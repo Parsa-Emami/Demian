@@ -28,6 +28,7 @@ export function drawClassicRunner(ctx,avatar,frame,name,x,y,width,height,state=a
         const p=dress(pose,name,counts.runner[name] ?? 0);
         if (canvas.width!==320) canvas.width=canvas.height=320;
         const target=canvas.getContext('2d');
+        if (actor.slug==='arsal') target.imageSmoothingQuality='high';
         target.setTransform(2,0,0,2,160,300.8);
         target.clearRect(-80,-150.4,160,160);
         paint(target,actor,head,p);

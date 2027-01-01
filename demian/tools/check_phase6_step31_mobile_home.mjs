@@ -212,6 +212,8 @@ try {
                     .filter(animation => animation instanceof CSSTransition);
                 await Promise.allSettled(transitions.map(transition => transition.finished));
             });
+            assert.equal(await page.locator('[data-selection-hero] button, .character-selection dialog').count(), 0,
+                `${view.name}: the picker must keep the portrait free of viewer controls`);
             actionResults.character = 'passed';
             const cards = page.locator('[data-character-card]');
             assert.deepEqual(await cards.evaluateAll(elements => elements.map(card => card.dataset.characterCard)),

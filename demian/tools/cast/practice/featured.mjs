@@ -1,4 +1,4 @@
-import { subjects } from '../subjects.mjs';
+import { subjects } from '../released-subjects.mjs';
 export { paintContour } from './contours.mjs';
 export { drawClassicRunner, drawActorFrame, clearHeliaMaterials } from './runner.mjs';
 export { bindClassicCombatArt, drawClassicCombatFrame } from './combat.mjs';
