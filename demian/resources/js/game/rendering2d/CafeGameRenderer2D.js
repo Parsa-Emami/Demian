@@ -33,7 +33,7 @@ export default class CafeGameRenderer2D {
             this.garden = new CafeGarden(globalThis.Image, undefined, { paced: true });
             const budget = context.services?.performanceProfile?.tier === 'performance' ? 900000 : 1800000;
             this.room = new StaticSceneCache((ctx,camera) => {
-                this.garden.drawRoom(ctx,camera,this.cafe,'reference');
+                this.garden.drawRoom(ctx,camera,this.cafe,'reference',false);
                 if (this.staticPresentation) this.furnish(ctx,camera,this.staticPresentation);
             }, { maxPixels: follow ? budget : 1600000, maxPad: follow ? 96 : 48 });
         }

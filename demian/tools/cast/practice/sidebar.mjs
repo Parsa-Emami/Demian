@@ -63,7 +63,14 @@ export default class PracticePicker extends SidebarController {
         grid.className='character-portrait-grid';
         grid.setAttribute('role','list');
         grid.setAttribute('aria-label','شخصیت‌ها');
-        this.panel.append(grid,compare);
+        const course=document.createElement('a');
+        course.href='roofline.html?look='+look;
+        course.textContent='تمرین صعود';
+        course.addEventListener('click',event=>{if(!this.leave())event.preventDefault();});
+        const links=document.createElement('div');
+        links.className='ensemble-links';
+        links.append(compare,course);
+        this.panel.append(grid,links);
         for(const {slug,name} of roster) {
             const card=document.createElement('article');
             card.className='character-card character-card--portrait';

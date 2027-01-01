@@ -1,6 +1,7 @@
 import { shapeTravel } from './HeliaTravel.js';
 import { decodeContour, paintContour } from './HeliaContours.js';
 import { projectWorldPose } from './HeliaWorldPose.js';
+import { exposure, fitFootPlant, worldInterval } from './ClassicFootPlant.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -144,22 +145,6 @@ export function soleHeight(pose) {
     return 6.85 + (pose.standing ? pose.legs[0][4][1] : Math.max(pose.legs[0][4][1], pose.legs[1][4][1]));
 }
 
-function exposure(atlas, name) {
-    const frame = atlas.frames[name];
-    if (!frame || (!frame.neck && !(frame.face && frame.trim))) return null;
-    const { data } = atlas.contours;
-    const row = data.joints[data.world[name]];
-    const lateral = data.joints[data.world[name.replace(/^world_[a-z]+_/, 'world_e_')]];
-    if (!row || !lateral) return null;
-    if (atlas.contours.paintWorld && frame.neck) {
-        const [x, y, side] = frame.neck;
-        return { name, row, lateral, side, x: x / 16000, y: y / 16000 };
-    }
-    const { face, trim } = frame;
-    if (!face || !trim) return null;
-    return { name, row, lateral, side: face.side, x: (trim.x + face.x) / trim.w, y: (trim.y + face.y) / trim.h };
-}
-
 const neighbours = new WeakMap();
 
 function gaitNeighbour(atlas, name, delta) {
@@ -191,12 +176,7 @@ export function arrivalSample(sample, approach) {
 }
 
 function resolveExposure(atlas, sample) {
-    let { frameName, nextFrameName, progress = 0 } = sample;
-    if (atlas.frames[frameName]?.intermediateTo === nextFrameName && atlas.frames[frameName + '~']) {
-        progress *= 2;
-        if (progress < 1) nextFrameName = frameName + '~';
-        else { frameName += '~'; progress--; }
-    }
+    const { frameName, nextFrameName, progress } = worldInterval(atlas, sample);
     const a = exposure(atlas, frameName);
     if (!a) return null;
     const b = progress > 0 && nextFrameName !== frameName && exposure(atlas, nextFrameName);
@@ -245,6 +225,9 @@ export function drawHeliaAirPose(ctx, atlas, sample, flight, x, y, width, height
                     curve ? gaitNeighbour(atlas, b.name, 1) : null, source);
                 const shift = shapeTravel(pose, flight, face, between);
                 if (shift) ctx.translate(shift, 0);
+                if (!shift && !flight.airborne && !flight.handoff && flight.plant) {
+                    fitFootPlant(pose, face, flight.plant, atlas);
+                }
                 const dy = 160 * (atlas.pivot?.y ?? .94) - face.y - soleHeight(pose);
                 const contact = flight.airborne ? (flight.approach ?? 0) : 1;
                 if (flight.airborne && pose.action === 'takeoff' && dy < 0) ctx.translate(0, dy);

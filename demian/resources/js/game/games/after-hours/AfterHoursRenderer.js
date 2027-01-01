@@ -1,3 +1,4 @@
+import { floorRoute, panelRoutes } from '../../rendering2d/FloorRoutes.js';
 import CircuitPlates from './CircuitPlates.js';
 import { circuitTrim } from './CircuitTrim.js';
 import { hasClassicSubject } from '../../characters/ClassicSubject.js';
@@ -116,6 +117,10 @@ export default class AfterHoursRenderer {
         const focus = hasClassicSubject(avatar.slug) ? characterRenderPose(avatar, alpha) : player;
         const ctx = this.scene.begin({ clear: '#090e19', target: { x: focus.x, z: focus.z - (camera.viewportWidth < camera.viewportHeight ? 3.5 : 0) }, deltaTime: dt });
         this.drawLighting(ctx, camera, model);
+        const quality = this.scene.cafe.stream.profile.quality;
+        for (const circuit of CIRCUITS) {
+            floorRoute(ctx, camera, panelRoutes[circuit.id], circuit.id === model.darkCircuit ? 'dark' : 'powered', quality);
+        }
         this.drawNoise(ctx, camera, model);
         const nearby = model.nearby();
         for (const target of model.targets()) {

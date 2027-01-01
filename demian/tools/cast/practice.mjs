@@ -119,3 +119,12 @@ if (!publish) for(const file of ['Start-Demian.cmd','README.fa.txt','serve.mjs']
     const launcher=join(target,'..',file);
     if(basename(target)==='Practice' && (!existsSync(launcher) || read(launcher)===original)) writeFileSync(launcher,original);
 }
+
+const route = await build({root,configFile:false,publicDir:false,base:'./',mode:'production',logLevel:'error',
+    build:{outDir:buildDir,emptyOutDir:false,rolldownOptions:{input:join(import.meta.dirname,'roofline.mjs'),
+        output:{entryFileNames:'assets/roofline-[hash].js'}}}});
+const routeEntry = route.output.find(row=>row.isEntry).fileName;
+const routeFont = readdirSync(join(buildDir,'assets')).find(name=>name.startsWith('vazirmatn-arabic-700-normal-'));
+if (!routeFont) throw Error('Missing practice font');
+writeFileSync(join(target,'roofline.html'),read(join(import.meta.dirname,'roofline.html'))
+    .replace('__ENTRY__',directory+'/'+routeEntry).replace('__FONT__',directory+'/assets/'+routeFont));

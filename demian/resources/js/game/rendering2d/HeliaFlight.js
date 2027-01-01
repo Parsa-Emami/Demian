@@ -39,11 +39,12 @@ export function sampleHeliaFlight(actor, alpha = 1, reduced = false) {
     const amount = state.previous + (state.strength - state.previous) * phase;
     const drift = reduced ? 0 : Math.sin(clock * 4.6 - .84);
     const handoff = actor.animator?.worldLocomotion?.sampleHandoff?.(phase);
+    const plant = actor.animator?.worldLocomotion?.samplePlant?.(phase);
     const height = actor.jumpHeight;
     const previous = actor.previousRenderPose?.jumpHeight;
     const from = Number.isFinite(previous) ? previous : height;
     const descent = actor.grounded === false && action === 'fall' && Number.isFinite(height)
         ? clamp(1 - (from + phase * (height - from)) / .65) : 0;
     const approach = descent * descent * (3 - 2 * descent);
-    return { clock, track: state.track, time: clock + (phase - 1) / 60, amount, drift, handoff, approach, airborne: actor.grounded === false && airborne.test(action) };
+    return { clock, track: state.track, time: clock + (phase - 1) / 60, amount, drift, handoff, plant, approach, airborne: actor.grounded === false && airborne.test(action) };
 }

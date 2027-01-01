@@ -15,7 +15,14 @@ export function decodeContour(row) {
 }
 
 export function paintContour(ctx, row, face, factor, combat, world) {
-    const pose = decodeContour(row);
+    drawContour(ctx, decodeContour(row), face, factor, combat, world);
+}
+
+export function paintClimber(ctx, pose, art) {
+    drawContour(ctx, pose, { x: 0, y: 0, side: pose.mirror ? -1 : 1, scale: 1 / 2.25 }, 1, null, null, art);
+}
+
+function drawContour(ctx, pose, face, factor, combat, world, climbingArt) {
     const { angle, view } = pose;
     const profile = view === 'e';
     const tilt = profile ? 1 : view.length === 2 ? .72 : 0;
@@ -102,6 +109,11 @@ export function paintContour(ctx, row, face, factor, combat, world) {
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(face.image, sx, sy, w, h, -ax * unit, -ay * unit - 2.54, w * unit, h * unit);
         });
+    }
+    if (climbingArt) {
+        paintTurnaround(ctx, pose, climbingArt, { path, stroke, ramp, box, local, shoe, glove, head });
+        ctx.restore();
+        return;
     }
     if (combat?.pitch && !combat.reducedMotion) pose.angle += combat.pitch * face.side;
     const fitted = world ? projectWorldPose(pose, world.name, world.lateral) : projectArenaPose(pose, combat?.expression);
