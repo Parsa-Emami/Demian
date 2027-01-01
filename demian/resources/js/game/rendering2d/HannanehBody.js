@@ -1,3 +1,4 @@
+import { retargetHelia } from './MeshMotion.js';
 import { bracePalm } from '../characters/motion/HeliaRunnerFit.js';
 import { heliaBoot, heliaLayers, heliaWrist } from './HeliaLandmarks.js';
 import { details, garment, fabricLight } from './ClassicDetails.js';
@@ -275,7 +276,8 @@ export function hannanehPose(fitted) {
 }
 
 export function paintHannanehBody(ctx, fitted, drawHead) {
-    const pose = hannanehPose(fitted);
+    const base = hannanehPose(fitted);
+    const pose = base.runner ? base : retargetHelia(base);
     const { arms, legs } = pose;
     const { backStride, behind, headFirst } = heliaLayers(pose);
     ctx.save();

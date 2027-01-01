@@ -56,7 +56,7 @@ async function Caspian(){
  addEventListener('storage',({key})=>{
    if(key===settingsKey || key===rallyKey || key===null)updateFinish();
  });
- const sources=["../assets/environments/caspian-v1/interior-ea4b40f227d0690e.webp","../assets/environments/caspian-v1/helia-e1d5d0d24ac17d2c.webp","../assets/environments/caspian-v1/hannaneh-2ffee1245dc66a1a.webp","../assets/environments/caspian-v1/props-f0bd28e50df85217.webp","../assets/environments/caspian-v1/kit-c70859c8c822ad33.webp"];
+ const sources=["../assets/environments/caspian-v1/interior-ea4b40f227d0690e.webp","../assets/environments/caspian-v1/helia-6200ffd96d98ff5f.webp","../assets/environments/caspian-v1/hannaneh-2ffee1245dc66a1a.webp","../assets/environments/caspian-v1/props-f0bd28e50df85217.webp","../assets/environments/caspian-v1/kit-c70859c8c822ad33.webp"];
  async function load(index){
     const image=new Image();image.src=sources[index];await image.decode();
     const runner=[1,2].includes(index);

@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '../..');
 const files = {
-    'ensemble/helia-sheet.webp': 'sources/helia-v1615/helia.webp',
+    'ensemble/helia-sheet.webp': 'sources/helia-mesh/sheet.webp',
     'ensemble/hannaneh-sheet.webp': 'sources/hannaneh-v17/hannaneh.webp',
 };
 

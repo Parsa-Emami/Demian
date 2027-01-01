@@ -1,0 +1,57 @@
+{
+  "baseCommit": "47503012e20043dd32fbf9424865d1f35dffe7fb",
+  "status": "technical-revision",
+  "priorRevisionSha256": "b616530330f1005b61d7533372d4957b7163a454548dffd947948dd096d88880",
+  "reference": "helia",
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "independentReview": false,
+  "physicalDeviceMeasured": false,
+  "archive": {
+    "rendering2d/HeliaTurnaround": "06021dcece58f455817e4833617b23d1b655db5437b442c4321c2d5fcb204544",
+    "rendering2d/HannanehBody": "162b4c0194c39c95ac0c52d478e9c35f4acff380f5f3d839a3606fb76f4a1903",
+    "characters/HeliaStarlight": "03e9480d123744a39f5019daa599814e299a3dd5a063214892090f663b48ac2c"
+  },
+  "runtime": {
+    "rendering2d/HeliaTurnaround": "0cfdd4d7975d5b0674c9c41d7a209d15d36b8114a375792d84e826028eb8bc53",
+    "rendering2d/HannanehBody": "926cc6ef18f32575e7a638383f6a30dfb5f483db0eec01332be26840377a0ba6",
+    "characters/HeliaStarlight": "3cb89f2b8361425e78ef9e08afcdabde8b312cefd181b4c8295e5e0e51618cec",
+    "rendering2d/MeshMotion": "0e30b4309685e4c873fced88d95f683b52c6e7a3b3ae2049006cf612cbb3d7e6",
+    "rendering2d/MeshClips": "de45235cc101d792c3ae8c3dfb487275b1f85c0c4a9b3fd5b00d85d75ebea76a",
+    "rendering2d/MeshRunner": "86810f9ec25de3a9d318377fadbd343b160bcb1caf89ad6bb523d80ad5c77136",
+    "characters/runtime/StartupTransfer": "c4f16f0b51d548ed75f652652496118dd06a0949bb2c363dbccdbba7f6501911"
+  },
+  "textures": {
+    "turnaround": [
+      1920,
+      800,
+      272680,
+      "b964fec61aae0dbfba1409a82a7541ecef2f1fb342250a72985b92dec30d1e5b"
+    ],
+    "portrait": [
+      688,
+      688,
+      71802,
+      "f56218ad322f99fd9693e38f2b42490e29ddde37037e6f78ff8759ace088d50d"
+    ],
+    "nocturne": [
+      442,
+      1230,
+      107564,
+      "c868803f9124cf512d2dd0227873e9388c9f03dd0312d4d9009e3c89881393d2"
+    ]
+  },
+  "masters": {
+    "resources/js/ui/PlayerPortrait.js": "45890a88a63f7c110ad7767989361b1a485b4d0c31674ec685c4e83364d91db5",
+    "tools/heliaMesh/sheet.mjs": "94a5532f39bf741c1026ebdc170fd4198a11eac6fa8c5aa15ca22d62108c7cd5",
+    "sources/helia-mesh/hero.webp": "3494de20e5b9452ffaa2c86cf7479d5de0fb0d4c27b6f373a1c15de19568cdd0",
+    "sources/helia-mesh/views.webp": "dfe7afc1a8fecf76fa5b43fbecbf1be6827f9bd09f47cb5bb7264ca0e35e9be3",
+    "tools/mesh2motion/inventory.json": "a5dd352ae0cadde1591a6801728ed13cf0696c02889b9042fcec50eeb2852062",
+    "tools/mesh2motion/extract.mjs": "69b46d0653afa91aef4e1aa59e56f3875715185a9b5aa673dbd2c5ca27c0141b",
+    "tools/heliaMesh/bake.mjs": "19c470fe6cb84fd8c5099e9c1b018d06e35be9637a644e1fc05018110305245d",
+    "tools/cast/roofline.mjs": "62ffaea44b26e17219a23837d22b27341ee428c225a54167ddb92eef6a9b773f",
+    "public/assets/transfer/helia-runner-54ccc984.webp": "54ccc98497b561cca2301894f9eb2075db68e1ec27c05491bf2efb47f986ddd4",
+    "sources/helia-mesh/sheet.webp": "8d0ff6a00307ceca19b366dd63ad7ee7cecb799d76406e5eee565e7c4d1d99b2"
+  }
+}

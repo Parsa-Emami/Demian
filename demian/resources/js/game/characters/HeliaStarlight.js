@@ -5,7 +5,7 @@ import { HELIA_GOLDEN_PREVIEW } from './manifests/CharacterManifestRegistry.js';
 export const HELIA_PRESENTATION = '16.19';
 export const HELIA_CLASSIC_PRESENTATION = '17.0';
 export const HELIA_CLASSIC_TURNAROUND = 'assets/classic/helia/' + HELIA_CLASSIC_PRESENTATION + '/turnaround.webp';
-export const HELIA_CLASSIC_INTEGRITY = 'sha256-H0e5PvKEbnL/JyGfVePaR9OIJ7aINne0jsGKkw9v5gg=';
+export const HELIA_CLASSIC_INTEGRITY = 'sha256-uWT+xhquDb+6FAmoKnVB7O8vH7NCJQpymFuS3sMNHls=';
 export const HELIA_ART_ROOT = 'assets/starlight/helia/' + HELIA_PRESENTATION + '/';
 export const startupMotionPath = variant => HELIA_ART_ROOT + 'world/motion-' + variant + '.json';
 

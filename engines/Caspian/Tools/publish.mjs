@@ -11,6 +11,7 @@ const web=resolve(root,'../../demian');
 const location='assets/environments/caspian-v1';
 const dest=join(web,'public',location);
 const checked=process.argv.includes('--check');
+const heliaOnly=process.argv.includes('--helia');
 const manifest=join(web,'resources/game/caspian.json');
 const readJson=name=>JSON.parse(file(name,'utf8'));
 const digest=(bytes,format='hex')=>createHash('sha256').update(bytes).digest(format);
@@ -44,7 +45,7 @@ function add(key,source,width,height,lossless=true,table=art) {
     const ext=runtime?'wasm':'webp';
     const path=location+'/'+name+'-'+srcHash.slice(0,16)+'.'+ext;
     const target=join(web,'public',path);
-    if (!checked) {
+    if (!checked && (!heliaOnly || key==='helia')) {
         mkdirSync(dest,{recursive:true});
         if(runtime)save(target,file(join(root,'Saved/scene.wasm')));
         else execFileSync('convert',[join(root,'Content/Run',source+'.png'),...lossless?['-define','webp:lossless=true','-quality',source.endsWith('Motion')?'100':'76']:['-quality','94'],target]);
@@ -57,6 +58,7 @@ function add(key,source,width,height,lossless=true,table=art) {
             ['fd_close','fd_seek','fd_write'].map(x=>'wasi_snapshot_preview1.'+x));
     }
     table[key]={path,width,height,sourceSha256:srcHash,integrity:'sha256-'+digest(bytes,'base64')};
+    if (heliaOnly && key!=='helia') assert.deepEqual(table[key],existing[table===classic?'classic':'art'][key]);
 }
 add('scene',null,0,0);
 add('interior','Arcade',1939,811,false);

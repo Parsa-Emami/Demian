@@ -3,7 +3,8 @@ import { paintHairLight } from './ClassicHairLight.js';
 import { fitClassicPose, fabricAxis } from './HeliaJointFit.js';
 import { tailoredOutline } from './HeliaTailoring.js';
 import { details, garment, grip, pendant, fabricLight } from './ClassicDetails.js';
-import { drawExpression } from './HeliaExpression.js';
+import { retargetHelia } from './MeshMotion.js';
+import { drawExpression, reaction } from './HeliaExpression.js';
 import { cuts, sheetUnit as unit } from './HeliaWorldPose.js';
 
 const ink = '#100d15';
@@ -206,7 +207,7 @@ export function turnaroundPose(pose, art) {
 
 export function paintTurnaround(ctx, pose, art, brushes) {
     const headFollow = pose.follow;
-    pose = turnaroundPose(pose, art);
+    pose = retargetHelia(pose.runner ? pose : turnaroundPose(pose, art));
     const flow = details(pose,pose.still);
     pose.fabric = flow.cloth;
     pose.swing = flow.swing;
@@ -343,6 +344,21 @@ export function paintTurnaround(ctx, pose, art, brushes) {
     }
 
     function head() {
+        if (pose.runner) {
+            ctx.save();
+            ctx.scale(160/96,160/96);
+            ctx.translate(pose.head.center,pose.head.top-.24);
+            ctx.scale(-1,1);
+            patch(ctx,art,192,5,192,138,-20.5,0,41,27);
+            ctx.translate(-20.5,0);
+            ctx.scale(41/192,27/138);
+            ctx.translate(0,-5);
+            const mood = reaction(pose.expression ?? pose.action);
+            if (mood) drawExpression(ctx,'se',mood);
+            else if (pose.blink && !pose.still) eyelids(ctx,classicEyes.se);
+            ctx.restore();
+            return;
+        }
         if (!art || (pose.action === 'arena' && !high(art))) return brushes.head(collar);
         local(collar, (pose.nod ?? 0) + angle * .27 + headFollow * (frontal ? .014 : .025), () => {
             ctx.scale(side * unit, unit);

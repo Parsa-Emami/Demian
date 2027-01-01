@@ -89,7 +89,7 @@
     "helia": {
       "rabbit": true,
       "sheetHash": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
-      "turnaroundHash": "1f47b93ef2846e72ff27219f55e3da47d38827b6883677b48ec18a930f6fe608"
+      "turnaroundHash": "b964fec61aae0dbfba1409a82a7541ecef2f1fb342250a72985b92dec30d1e5b"
     },
     "hannaneh": {
       "rabbit": false,
@@ -127,11 +127,11 @@
       "integrity": "sha256-qf2sgmQrOXnal8K2DSYnKrE5HJzA/NLF0eO907PG2u8="
     },
     "helia": {
-      "path": "assets/environments/caspian-v1/helia-20f7119b413a21a2.webp",
+      "path": "assets/environments/caspian-v1/helia-924ccf4473623288.webp",
       "width": 2688,
       "height": 2496,
-      "sourceSha256": "20f7119b413a21a2178fa1ba2f3c656cac8da88d5e8a94094a3c8b1f42d35e6c",
-      "integrity": "sha256-gt87IAIX0FP/Wh056tt62f4cnvXpPCVe/z/JOk8yOGM="
+      "sourceSha256": "924ccf4473623288b755862da6e2f27b82ebdca9539c67334b7ac6c9514da9f7",
+      "integrity": "sha256-93+fZx0GPDHpaKPwF/L08XBsnEoU2V/kxtOFKkwOSgA="
     },
     "hannaneh": {
       "path": "assets/environments/caspian-v1/hannaneh-0297040c2d1f7935.webp",
@@ -143,11 +143,11 @@
   },
   "classic": {
     "helia": {
-      "path": "assets/environments/caspian-v1/helia-e1d5d0d24ac17d2c.webp",
+      "path": "assets/environments/caspian-v1/helia-6200ffd96d98ff5f.webp",
       "width": 2688,
       "height": 2496,
-      "sourceSha256": "e1d5d0d24ac17d2cfa48243e47771081e0c2b0b57cd04d8b4fcebdbbcea5ec63",
-      "integrity": "sha256-bo0cK8y2Nbux3YyZXuNTcrSwRF3CT3vEzbmOP2z/i4Y="
+      "sourceSha256": "6200ffd96d98ff5f3c4421654d3f8d6f82bc0c21a52588ac9cb5c20c95c3b4ae",
+      "integrity": "sha256-zlWIe/X6AEllmdxVLyOnfkonIJBMjGf/kWOGX+7yQxo="
     },
     "hannaneh": {
       "path": "assets/environments/caspian-v1/hannaneh-2ffee1245dc66a1a.webp",
