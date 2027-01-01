@@ -22,6 +22,9 @@ export function lobbyLooks() {
         enforce: 'pre',
         resolveId(id, importer) {
             if (id === 'virtual:ensemble-counts') return prefix + 'counts';
+            if (id === '../fit.mjs' && importer === join(practice, 'contours.mjs')) {
+                return join(source, 'game/rendering2d/HeliaJointFit.js');
+            }
             if (id === './session.mjs' && importer?.startsWith(practice + sep)) return skin;
             if (!importer?.startsWith(source + sep) || !id.startsWith('.')) return;
             const path = relative(source, resolve(importer, '..', id)).split(sep).join('/');
