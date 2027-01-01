@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "version": "3.57.0",
+  "version": "3.58.0",
   "major": 3,
-  "minor": 57,
+  "minor": 58,
   "patch": 0,
-  "sourceCommit": "8699e651e0a6ce6367a2880e1e9c2f9f40c51ed6",
+  "sourceCommit": "b7bcf3e30a1e6c0964594a171bfbbfee79f66e3e",
   "baselineCommit": "8af30fa7925314edb763dffda0c22000aaeda24c",
   "baselineVersion": "2.1.0",
   "bumpType": "minor",
@@ -2641,20 +2641,38 @@
     },
     {
       "version": "3.57.0",
-      "sourceCommit": "8699e651e0a6ce6367a2880e1e9c2f9f40c51ed6",
+      "sourceCommit": "3616e6141ccda61569d31598abe9cd13941465d2",
       "bumpType": "minor",
-      "integratedAt": "2027-01-01T12:31:08+03:30",
-      "includedPRs": [],
+      "integratedAt": "2027-01-01T12:43:03+03:30",
+      "includedPRs": [
+        374
+      ],
       "features": [
         "feat(arsal): tailor the Classic look and add the Deadpan Focus slide"
       ],
       "characterUpdates": [],
+      "fixes": [
+        "chore(playable): ship Arsal's signature slide in Demian 3.57.0"
+      ],
+      "performance": [],
+      "breakingChanges": []
+    },
+    {
+      "version": "3.58.0",
+      "sourceCommit": "b7bcf3e30a1e6c0964594a171bfbbfee79f66e3e",
+      "bumpType": "minor",
+      "integratedAt": "2027-01-01T15:52:03+03:30",
+      "includedPRs": [],
+      "features": [],
+      "characterUpdates": [
+        "feat(arsal): bring Arsal to the main Practice lobby and character viewer"
+      ],
       "fixes": [],
       "performance": [],
       "breakingChanges": []
     }
   ],
-  "releaseId": "0c8a5f445170192f",
+  "releaseId": "fcc9afc09ba9b1cf",
   "releaseStatus": "built",
   "deploymentChannel": "practice",
   "characterRenderer": "classic-2d",
@@ -2670,5 +2688,5 @@
     "helia": "16.18",
     "hannaneh": "16.18"
   },
-  "buildTimestamp": "2027-01-01T12:31:08+03:30"
+  "buildTimestamp": "2027-01-01T15:52:03+03:30"
 }

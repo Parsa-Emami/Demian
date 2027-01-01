@@ -116,7 +116,8 @@ async function verify(page, phone) {
     await press('[data-select-character="helia"], [data-select-character="builtin-helia"]');
     await page.waitForFunction(() => document.querySelector('[data-select-character=builtin-arsal]')?.getAttribute('aria-pressed') === 'true');
     assert.equal(await page.evaluate(() => localStorage.getItem('demian.practice.lobby.look')), 'arsal');
-    if (await item('.character-sheet-close').isVisible()) await press('.character-sheet-close');
+    if (phone) await item('[data-character-manager][data-sidebar-state="collapsed"]').waitFor();
+    else await press('.character-sheet-close');
     await page.keyboard.press('Escape');
     await press('[data-pause-orbit]');
     await orbit('arsal');
