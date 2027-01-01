@@ -114,3 +114,7 @@
     .manager-shell [data-manager-sidebar] .helia-view { justify-self:center; }
     .manager-shell [data-manager-sidebar] [data-selection-art] { mask-image:linear-gradient(black 88%,transparent); }
 }
+
+.ensemble-links { display:grid; grid-template-columns:1.5fr 1fr; gap:5px; }
+.ensemble-links a { text-align:center; line-height:1.45; font-size:.8rem; }
+.ensemble-links a:last-child { background:#493221; color:var(--cast-gold); }

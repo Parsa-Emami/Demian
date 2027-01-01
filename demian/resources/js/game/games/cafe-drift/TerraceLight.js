@@ -1,3 +1,4 @@
+import { cafePennant } from '../../rendering2d/CafePennant.js';
 import { skyFerry } from '../../rendering2d/SkyFerry.js';
 import { cinematicLighting, glint } from '../../rendering2d/CutGlass.js';
 import { coastline } from '../../rendering2d/CaspianBeacon.js';
@@ -133,7 +134,14 @@ export function paintSunset(ctx, view) {
         sunGlow(ctx,center,horizon - 1,arch * 1.5,arch * .18,.44);
     }
     ctx.save();
-    if (!light && rallyOn('normals')) railMarquetry(ctx, view);
+    if (!light && rallyOn('normals')) {
+        railMarquetry(ctx, view);
+        const tower = view.project(EDGE, 0).size;
+        const height = Math.min(horizon * .52, tower * 1.3);
+        for (const side of [-1, 1]) {
+            cafePennant(ctx, center + side * tower * 1.54, horizon - height * 1.04, height, 'harbor');
+        }
+    }
     clipRoad(ctx, view, 0, (height - horizon) / (view.playerY - horizon));
     if (!light) {
         paintMaterial(ctx, 0, horizon, width, height - horizon, {

@@ -76,6 +76,7 @@ export default class WorldLocomotion {
     #actor;
     #lastPose;
     #handoff;
+    #plant;
 
     constructor(actor) {
         this.#actor = actor;
@@ -166,9 +167,12 @@ export default class WorldLocomotion {
         const fraction = (half / 2 - phase) / advance;
         const origin = this.#actor.previousRenderPose;
         const side = half % 2 ? 1 : -1;
+        const x = origin.x + dx * fraction;
+        const entering = this.#plant?.gait !== gait || this.#plant?.heading !== this.heading;
+        this.#plant = { gait, heading: this.heading, support: half % 2, x, entering };
         this.contact = {
             gait, support: half % 2,
-            x: origin.x + dx * fraction - side * .11 * dz / distance,
+            x: x - side * .11 * dz / distance,
             z: origin.z + dz * fraction + side * .11 * dx / distance,
         };
     }
@@ -214,12 +218,25 @@ export default class WorldLocomotion {
         return { ...change, weight: 1 - t * t * (3 - 2 * t) };
     }
 
+    samplePlant(alpha = 1) {
+        const plant = this.#plant;
+        if (!plant) return null;
+        const { position, previousRenderPose } = this.#actor;
+        const x = previousRenderPose.x + (position.x - previousRenderPose.x) * alpha;
+        return { gait: plant.gait, heading: plant.heading, support: plant.support, entering: plant.entering, distanceX: x - plant.x };
+    }
+
     advance(animator, state, dt, distance) {
         const tracked = this.follow(animator, state, dt, distance);
-        if (!usesHeliaContacts(animator)) return tracked;
+        if (!usesHeliaContacts(animator)) {
+            this.#plant = null;
+            return tracked;
+        }
         const previous = this.#lastPose;
         const action = animator.animationName;
         const striding = tracked && GAITS.has(action);
+        if (this.#plant && (!striding || !this.stride || this.poseOffset || this.#plant.gait !== action
+            || this.#plant.heading !== animator.direction || this.#plant.heading !== this.heading)) this.#plant = null;
         const launch = !tracked && state === 'takeoff';
         if (previous && ((striding && GAITS.has(previous.action) && previous.action !== action) || launch)) {
             this.#handoff = { ...previous, launch, elapsed: 0, step: dt };

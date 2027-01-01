@@ -1,3 +1,4 @@
+import { cafePennant } from './CafePennant.js';
 import { silkMoth } from './SilkMoth.js';
 import { glint } from './CutGlass.js';
 import { coffeeBranches } from './CoffeeBranch.js';
@@ -125,6 +126,11 @@ export function drawPainting(ctx, image, w, h, scene, night, quality, cinema = f
                 floorProjection(ctx, scene, w * .5 + side * (w * .5 - rail * .48), h * .69, rail, rail * .64, .48, night);
             }
             pendants(ctx, w, h, scene === 'conservatory', night);
+        }
+        const pennant = Math.min(w * .15, h * .226);
+        for (const side of [-1, 1]) {
+            cafePennant(ctx, w * .5 + side * (w * .5 - pennant * .325), h * .35, pennant,
+                scene === 'conservatory' ? 'garden' : 'orchard');
         }
         ctx.globalCompositeOperation = 'screen';
         for (const [u, v, r] of lamps[scene]) {

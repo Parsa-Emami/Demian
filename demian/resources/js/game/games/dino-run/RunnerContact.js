@@ -28,7 +28,8 @@ export function runnerFrame(avatar, sample, depth, reduced) {
         const recovery = .5 - offset * (.75 + offset * offset);
         if (rise?.length === 10) return rise[Math.round(9 * recovery)];
     }
-    const travel = /^(run|run-start|sprint|takeoff|fall|land|hard-landing|slide|crouch)$/;
+    const travel = /^(walk|tiptoe|run|run-start|run-to-sprint(?:-b)?|sprint|takeoff|fall|land|hard-landing|slide|crouch|recover|skid|turn)$/;
+    if (avatar.animator.previousSample === null && /^(takeoff|land|hard-landing|run|sprint)$/.test(action)) return frameName;
     if (travel.test(action) && progress >= .5 && avatar.atlas.frames[nextFrameName]) return nextFrameName;
     return frameName;
 }

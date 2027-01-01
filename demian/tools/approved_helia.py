@@ -15,6 +15,9 @@ SHARED_NOCTURNE_SHA = '5bab46eb4acde1693deb48ca7153b73137236ff462e6bc8f0f845e0c7
 LANTERN_SHA = '033f9206a2769d7cd3d4c2ebcc94e57894f67279f81729787092f6b8c2996f03'
 TURN_SHA = 'fa5ed9a1eacac2b34101a9acb79ef25207106b84d6696ca618ea40652a7bfe20'
 MOTION_SHA = 'f0fbc89bd72ffb6cddb33de209a24fdbf8b32c91e18e926f3ba2407acc3b650c'
+CAST_SHA = '0b1b3ff3beaceb900323dd2f4b878917434f74be77a4c42b5fd8c22a7d7a37b2'
+TRAVERSAL_SHA = 'a9ca7171c9ec332389556d67e3909df2904e9540536c0359902739ab13172275'
+PRE_TRAVERSAL = 'sources/classic-pre-motion-355'
 DUET_SHA = 'e12aa4712cb84452644584049735e25b1e2e64dc1efa9099f17851b671a4b5aa'
 PRISM_SHA = 'd5fb12f9b88313ae084c03e799bab11384d53c3a89f177691f3e58bbadd0903c'
 LIGHT_SHA = '313dd17eb47fe2b3a48af80e6b0b557830aaca00657590684431135a39b3f500'
@@ -46,6 +49,44 @@ def check_route(report, animations):
             direction, action, pose = sample[3:6]
             if pose not in animations[action]['framesByDirection'][direction]:
                 raise ValueError(f'{direction}/{action}: pose missing from the target atlas')
+
+
+def verify_traversal(root, motion_path, motion, previous):
+    cast_path = motion_path.with_name('classic-motion-354.json')
+    if digest(cast_path) != CAST_SHA:
+        raise ValueError('Classic cast revision changed')
+    cast = read_json(cast_path)
+    if (cast['priorRevisionSha256'] != MOTION_SHA or cast['version'] != '3.54.0'
+            or cast['status'] != 'technical-revision' or cast['ownerReview'] != 'pending'
+            or cast['ownerApprovalTransferred'] is not False or cast['productionAuthorization'] is not False
+            or cast['physicalDevicesVerified'] is not False):
+        raise ValueError('invalid Classic cast revision')
+    path = motion_path.with_name('classic-motion-355.json')
+    if digest(path) != TRAVERSAL_SHA:
+        raise ValueError('Classic traversal revision changed')
+    record = read_json(path)
+    archive = record['archive']
+    changed = {
+        'characters/ClassicFrames', 'characters/motion/ClassicRunnerMotion', 'characters/motion/WorldLocomotion',
+        'games/dino-run/RunnerContact', 'rendering2d/HannanehBody', 'rendering2d/HeliaAirPose',
+        'rendering2d/HeliaContours', 'rendering2d/HeliaFlight', 'rendering2d/HeliaTurnaround',
+    }
+    if (record['version'] != '3.55.0' or record['priorRevisionSha256'] != CAST_SHA
+            or record['status'] != 'technical-revision' or record['ownerReview'] != 'pending'
+            or record['ownerApprovalTransferred'] is not False or record['productionAuthorization'] is not False
+            or record['review']['physicalDevicesVerified'] is not False or record['review']['independentReview'] is not False
+            or record['characters'] != ['helia', 'hannaneh']
+            or record['sourceSheetSha256'] != motion['sourceSheetSha256']
+            or record['hannanehSheetSha256'] != motion['hannanehSheetSha256']
+            or set(archive) != changed | {'rendering2d/SurfaceContact'}
+            or set(record['runtime']) != set(archive) | {'rendering2d/ClassicFootPlant'}
+            or any(archive[key] != previous[key] for key in changed)):
+        raise ValueError('invalid Classic traversal revision')
+    for component, expected in archive.items():
+        archived = root / PRE_TRAVERSAL / (component.rsplit('/', 1)[-1] + '.js')
+        if digest(archived) != expected:
+            raise ValueError(f'previous Classic traversal component changed: {component}')
+    return previous | record['runtime']
 
 
 def verify_rendering(root, decision):
@@ -252,7 +293,8 @@ def verify_rendering(root, decision):
         archived = root / 'sources/hannaneh-pre-motion-353' / (component.rsplit('/', 1)[-1] + '.js')
         if digest(archived) != prior[component]:
             raise ValueError('previous Classic Hannaneh motion changed')
-    for component, expected in (prior | motion['runtime']).items():
+    previous = prior | motion['runtime'] | {'rendering2d/HeliaContours': trails['runtime']['Contours']}
+    for component, expected in verify_traversal(root, motion_path, motion, previous).items():
         if digest(live.parent / (component + '.js')) != expected:
             if component.startswith(('rendering2d/Classic', 'rendering2d/Hannaneh')):
                 raise ValueError(f'Lantern component changed: {component}')
@@ -284,6 +326,8 @@ def verify_rendering(root, decision):
             raise ValueError(f'live Helia renderer changed: {component}')
 
     def before_travel(name):
+        if name == 'Contours':
+            return root / PRE_TRAVERSAL / 'HeliaContours.js'
         folder = root / 'sources/helia-pre-travel-338' if name in travel['runtime'] else live
         return folder / f'Helia{name}.js'
 

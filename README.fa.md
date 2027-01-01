@@ -1,5 +1,7 @@
 # دمیان — راهنمای جاری مخزن (Demian)
 
+در [مسیر فانوس](playable/roofline.html) با هر ۲۹ شخصیت می‌توانی صعود را تمرین کنی. با جهت‌ها حرکت کن و از لبه بالا برو، با فاصله بپر و با Shift قدم بزن. روی موبایل از دکمه‌های پایین صفحه استفاده کن. این مسیر امتیاز مسابقه ندارد.
+
 [۲۹ شخصیت و هشت بازی در حالت تمرین](playable/play.html) · [گالری حرکت](playable/cast.html) · [پرامپت‌های کارگردانی و جزئیات هر شخصیت](demian/docs/character-standards/ENSEMBLE.fa.md)
 
 دمیان مجموعه‌ای از **۷ بازی دوبعدی تک‌نفره** با لیدربورد **غیرهمزمان** و هویت بصری کافه است. فهرست فعال بازی‌ها از [GameCatalog.js](demian/resources/js/game/catalog/GameCatalog.js) و فهرست ۲۴ کاراکتر از [Character Manifest](demian/public/assets/characters/character-manifest-v4.json) خوانده می‌شود. در صورت تغییر کد، این راهنما و تست هماهنگی باید با هم اصلاح شوند.

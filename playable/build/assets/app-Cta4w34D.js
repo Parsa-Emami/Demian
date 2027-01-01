@@ -1,0 +1,1 @@
+import{t as e}from"./app-D4_yCoOX.js";e();

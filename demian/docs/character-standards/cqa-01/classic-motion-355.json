@@ -1,0 +1,52 @@
+{
+  "sourceSheetSha256": "a0a0055590c81cf24ec3b3faa0eba02c673f1a2fe7079c575f72c28667875a8e",
+  "hannanehSheetSha256": "d90355b05536363e2e9ce6f11ed71ab05bf3835d10e9a7bd8a072f5cc7d72717",
+  "version": "3.55.0",
+  "priorRevisionSha256": "0b1b3ff3beaceb900323dd2f4b878917434f74be77a4c42b5fd8c22a7d7a37b2",
+  "baseCommit": "bc3fe4a9301bd94d34a7f08f93d96a0c3785473d",
+  "characters": [
+    "helia",
+    "hannaneh"
+  ],
+  "status": "technical-revision",
+  "ownerApprovalTransferred": false,
+  "productionAuthorization": false,
+  "ownerReview": "pending",
+  "runtime": {
+    "characters/ClassicFrames": "d364af10b00ea7dd8686b873636f120b0defa212dc3bae4bf37f5a06f3d135e9",
+    "characters/motion/ClassicRunnerMotion": "c69aac1396dbc1f87bdb10e81780889b521f882eb9b2c673811d4cc110909f76",
+    "characters/motion/WorldLocomotion": "356375919a76cd432ff0aa290dd55f7ca360dcfba5806be0d61aebeef6100cbf",
+    "games/dino-run/RunnerContact": "e5d43c8cae8db7cd06806608e3566da99ce810678698b894d94096f091b0ab0e",
+    "rendering2d/ClassicFootPlant": "e9e359fd6f0b106f98326e6d4ce2fc78dbc7bd2023049b67d9d826c6b9ad7aae",
+    "rendering2d/HannanehBody": "442f71d0427437b903d5757d73e7b3ae184c12a27842cd4e34d92647ba27518d",
+    "rendering2d/HeliaAirPose": "7bc5be5961e0dde1c3dde696324814ea85310db7a17a7ac068ecd7c3b7c31c60",
+    "rendering2d/HeliaContours": "5052e91bfdf5bd0686d612c684383357c89eb3d377f2f757a54d884df2700f4a",
+    "rendering2d/HeliaFlight": "2dbd3e7d7dbb884866919d12b64a7b28ca18e7c4999f37a21544a5c5512965c0",
+    "rendering2d/HeliaTurnaround": "06021dcece58f455817e4833617b23d1b655db5437b442c4321c2d5fcb204544",
+    "rendering2d/SurfaceContact": "ea525031e2853841ccea8775eac6427e24b0af53b9c1ca95841cee0f1be1606f"
+  },
+  "archive": {
+    "characters/ClassicFrames": "43c43661425c99a207cb4fc5f1ce5fa787fa6cd5462d2261f364f461d4bd8db5",
+    "characters/motion/ClassicRunnerMotion": "6da46131219fc86d66e1acd9fd69b3e0558a967f5649179f91a32ab514b24bc1",
+    "characters/motion/WorldLocomotion": "e78c1a4363281a5c9b3b70e35551dcb1e39ee26cf3ca2f1b4375bfe0f4e4b6a9",
+    "games/dino-run/RunnerContact": "8cc225b1410fabc8ad174d7c92b77c762419b6c44cbedb894360ae346f92a826",
+    "rendering2d/HannanehBody": "5aae5d6f54f5698e21890577baa953a666c72fe1be0ad8163cbfa928a2d7f06c",
+    "rendering2d/HeliaAirPose": "e73c5ab5c63d613c7ed3d95be7902e01b95d319a84882190f1d75cdc0f472d94",
+    "rendering2d/HeliaContours": "d65c7355dc649e12039d3eb27264000f179ddda0d28882c7c323ded4c026285c",
+    "rendering2d/HeliaFlight": "54737c3b4a9242614a43c3dea9af583d1b0c719fe63d3181abb669658baf5682",
+    "rendering2d/HeliaTurnaround": "5894ad6a0eb7be0a03fa86e3947133aeb646f76930c4b1cf274d03ea74ffef2b",
+    "rendering2d/SurfaceContact": "f173aaa8429b456c78c4fd8e9234d724cd21593eb92aa1d0cb2bb30300debb06"
+  },
+  "review": {
+    "scope": "Classic Practice",
+    "reference": "3.23.0",
+    "physicalDevicesVerified": false,
+    "independentReview": false,
+    "checks": [
+      "tests/js/ClassicFootPlant.test.js",
+      "tests/js/ClassicMotionFamily.test.js",
+      "tests/js/RunnerMomentum.test.js",
+      "tests/test_character_generation_gate.py"
+    ]
+  }
+}

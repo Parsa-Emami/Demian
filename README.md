@@ -1,5 +1,7 @@
 # Demian
 
+[Lantern Rooftops](playable/roofline.html) is an unranked climbing course for the same 29 characters. Use the arrow keys to move or climb, Space to jump, Shift to walk and P to pause. Touch controls are available on screen.
+
 Demian is a mobile-first café arcade by Parsa Emami. Explore a pixel-art café, try short single-player games, and replay them to improve your run. Competition is asynchronous; Demian is not a live multiplayer game.
 
 [Play the browser preview](https://parsa-emami.github.io/Demian/) · [راهنمای فارسی](README.fa.md) · [Development guide](demian/README.md) · [Mobile playtest feedback](https://github.com/Parsa-Emami/Demian/discussions/239)
