@@ -1,0 +1,1 @@
+import{t as e}from"./app-DthuBsm4.js";e();

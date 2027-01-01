@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 from PIL import Image
-from approved_helia import APPROVAL, DUET_SHA, GAITS, SPRITE
+from approved_helia import APPROVAL, DUET_SHA, GAITS, SPRITE, PRE_MESH, mesh_revision
 from audit_playable_human_animation import digest, read_json
 
 STANDARD = Path('docs/character-standards/cqa-01/classic-pair-3.42.0.json')
@@ -20,11 +20,12 @@ def read_standard(root):
             or standard['runtimeSha256'] != DUET_SHA or digest(path.with_name(standard['runtime'])) != DUET_SHA
             or any(standard[k] is not False for k in SEPARATE_DECISIONS)):
         raise ValueError('Classic reference lineage or scope mismatch')
+    standard['subjects']['helia']['activeTextures'] = mesh_revision(root)['textures']
     return standard
 
 
-def check_textures(folder, subjects, slug):
-    reference = subjects.get(slug)
+def check_textures(folder, subjects, slug, current=None):
+    reference = current or subjects.get(slug)
     for name in ('portrait', 'turnaround', 'nocturne'):
         path = folder / (name + '.webp')
         if path.is_symlink() or not path.is_file():
@@ -34,7 +35,8 @@ def check_textures(folder, subjects, slug):
         if encoded > max(v[2] for v in limits):
             raise ValueError(f'{slug}: {name} transfer exceeds paired texture budget')
         fingerprint = digest(path)
-        if any(t[3] == fingerprint for key, s in subjects.items() if key != slug for t in s['textures'].values()):
+        if any(t[3] == fingerprint for key, s in subjects.items() if key != slug
+               for bank in (s['textures'], s.get('activeTextures', {})) for t in bank.values()):
             raise ValueError(f'{slug}: copied Classic {name}')
         with Image.open(path) as image:
             if reference and [*image.size, encoded, fingerprint] != reference['textures'][name]:
@@ -89,9 +91,11 @@ def anchor_signature(atlas):
 def verify_pair(root):
     subjects = read_standard(root)['subjects']
     published = root.parent / 'playable/assets'
+    check_textures(root / PRE_MESH, subjects, 'helia')
+    revised = mesh_revision(root)
     for slug, record in subjects.items():
         if digest(root / record['source']) != record['sheetSha256']:
             raise ValueError(f'{slug}: technical source sheet changed')
         for directory in (root / 'public/assets', published):
-            check_textures(directory / 'classic' / slug / '17.0', subjects, slug)
+            check_textures(directory / 'classic' / slug / '17.0', subjects, slug, revised if slug == 'helia' else None)
     return subjects

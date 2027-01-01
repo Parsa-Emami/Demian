@@ -64,7 +64,7 @@ async function prepare({group, character}) {
         }
     } else {
         const { drawHeliaAirPose } = await import('/source/rendering2d/HeliaAirPose.js');
-        const { drawClassicRunner } = await import('/source/rendering2d/HeliaNocturne.js');
+        const { drawClassicRunner } = await import('/source/rendering2d/MeshRunner.js');
         const { drawHannanehRunner } = await import('/source/rendering2d/HannanehClassic.js');
         const { runnerContact } = await import('/source/games/dino-run/RunnerContact.js');
         const world = group === 'world';

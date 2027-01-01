@@ -3,6 +3,7 @@ export function trackHeliaCrops() {
     let pending = null;
     window.heliaCrops = crops;
     window.heliaCombatHeads = new WeakMap();
+    window.heliaRunnerCells = new WeakMap();
     const createUrl = URL.createObjectURL;
     window.heliaTextures = new Map();
     URL.createObjectURL = function (blob) {
@@ -19,6 +20,11 @@ export function trackHeliaCrops() {
         const sampled = new WeakMap();
         context.prototype.drawImage = function (source, ...args) {
             const result = drawImage.call(this, source, ...args);
+            if (this.canvas.width === 320 && this.canvas.height === 320 && args.length === 8
+                && source instanceof HTMLImageElement && source.naturalWidth === 1920 && source.naturalHeight === 800
+                && args[0] % 384 === 0 && args[2] === 384 && args[3] >= 280) {
+                window.heliaRunnerCells.set(this.canvas, source);
+            }
             if (source instanceof HTMLImageElement && source.naturalWidth === 1920
                 && args[0] === 768 && args[1] === 0 && args[2] === 384 && args[3] === 290) {
                 window.heliaCombatHeads.set(this.canvas, { source, matrix: this.getTransform() });

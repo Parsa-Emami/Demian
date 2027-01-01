@@ -14,6 +14,7 @@ import { PRACTICE_CHARACTERS, practiceCharacterMeta } from '../resources/js/game
 import { requestWorkerFromPage } from '../tests/js/helpers/PwaWorkerClient.js';
 
 import { arenaCases, runnerCases } from './qa/cqa02_scenarios.mjs';
+import { HELIA_RUNNER_HEAD_INTEGRITY } from '../resources/js/game/characters/runtime/StartupTransfer.js';
 import { HELIA_CLASSIC_INTEGRITY } from '../resources/js/game/characters/HeliaStarlight.js';
 import { trackHeliaCrops } from './qa/track_helia_crops.mjs';
 import { checkAcceleration, checkWeightedJumps } from './qa/helia_acceleration.mjs';
@@ -204,6 +205,7 @@ async function watchAtlasDraws(page, gameId, states) {
         const slots = { s: 0, se: 1, e: 2, n: 3, ne: 4 };
         const translate = ctx.translate, scale = ctx.scale;
         let placement, projected, classicSource;
+        const cellHashes = new Map();
         if (followPose) {
             ctx.translate = function (x, y) {
                 translate.call(this, x, y);
@@ -264,6 +266,15 @@ async function watchAtlasDraws(page, gameId, states) {
             observe(image, args, this.imageSmoothingEnabled, () => this.getTransform());
         };
         function observe(image, args, smooth, transform) {
+            const cellArt = followRunner && args.length === 4 && window.heliaRunnerCells?.get(image);
+            if (cellArt) {
+                const [x, y, w, h] = args;
+                if (cellArt !== avatar.atlas.classicRunner || w !== h || w <= 0
+                    || Math.abs(x + w * .5) > .00001 || Math.abs(y + h * .94) > .00001) {
+                    throw Error('Unexpected Classic runner texture or pivot');
+                }
+                classicSource = cellArt.src;
+            }
             const crop = window.heliaCrops?.get(image);
             if (crop && args.length === 4) {
                 image = crop.source;
@@ -272,7 +283,7 @@ async function watchAtlasDraws(page, gameId, states) {
             const direct = followPose && projected && image === avatar.atlas.contours?.turnaround
                 && image.naturalWidth === 1920 && image.naturalHeight === 800 && args[1] === 0
                 && args[2] === 384 && args[3] >= 288 && args[3] <= 446;
-            if (args.length !== 8 || (!direct && image !== avatar.texture.image)) return;
+            if (!cellArt && (args.length !== 8 || (!direct && image !== avatar.texture.image))) return;
             if (observedAtlas !== avatar.atlas) {
                 observedAtlas = avatar.atlas;
                 frames.clear();
@@ -301,7 +312,7 @@ async function watchAtlasDraws(page, gameId, states) {
                 classicSource = image.src;
                 projected = null;
             }
-            if (!direct && sample && names.has(currentFrame)) {
+            if (!cellArt && !direct && sample && names.has(currentFrame)) {
                 const mid = currentFrame + '~';
                 if (observedAtlas.frames[mid] && key(observedAtlas.frames[mid]) === rect) {
                     names.add(mid);
@@ -310,20 +321,24 @@ async function watchAtlasDraws(page, gameId, states) {
                     currentFrame = sample.nextFrameName;
                 }
             }
-            const frame = direct ? names.has(currentFrame) && currentFrame : candidateRevision
+            const frame = direct || cellArt ? names.has(currentFrame) && currentFrame : candidateRevision
                 ? names.has(currentFrame) && key(observedAtlas.frames[currentFrame]) === rect && currentFrame
                 : frames.get(rect);
             if (frame) {
                 window.atlasDraws.last = frame;
                 seen.add(frame);
-                regions.add(rect);
+                regions.add(cellArt ? frame : rect);
+                if (cellArt && !cellHashes.has(frame)) {
+                    const pixels = image.getContext('2d').getImageData(0, 0, 320, 320).data;
+                    cellHashes.set(frame, crypto.subtle.digest('SHA-256', pixels).then(hash => new Uint8Array(hash).join(',')));
+                }
                 smoothing.add(smooth);
                 if (capture && trace.length < 4096) {
                     const atlas = observedAtlas;
                     const packed = atlas.frames[frame];
                     const cell = atlas.meta.frameSize.w;
-                    const trim = packed.trim ?? { x: 0, y: 0, w: cell, h: cell };
-                    const [,, sw, sh, dx, dy, dw, dh] = args;
+                    const trim = (!cellArt && packed.trim) || { x: 0, y: 0, w: cell, h: cell };
+                    const [,, sw, sh, dx, dy, dw, dh] = cellArt ? [0, 0, cell, cell, ...args] : args;
                     const m = projection?.transform ?? transform();
                     // Recover the logical canvas, not the trimmed crop.
                     const sx = projection ? projection.width / cell : dw / sw;
@@ -369,6 +384,7 @@ async function watchAtlasDraws(page, gameId, states) {
                     artRevision: avatar.atlas.meta.artRevision, variant: avatar.atlas.meta.variant, smoothing: [...smoothing],
                     revision: avatar.atlas.meta.imageRevision,
                     classicDrawn: Boolean(classicSource),
+                    distinctCells: new Set(await Promise.all(cellHashes.values())).size,
                     classicTexture: classicSource ? await window.heliaTextures.get(classicSource) : null,
                     presentation: avatar.atlas.meta.presentationRevision, motionImage: avatar.atlas.meta.motionImageRevision,
                     textureRevision: await window.heliaTextures?.get(avatar.texture.image.src)
@@ -386,8 +402,10 @@ function assertDrawnAtlas(capture) {
     assert.equal(capture.textureRevision, capture.revision);
     assert.ok(capture.frames.length > 0);
     if (capture.classicDrawn) {
-        const expected = Buffer.from(HELIA_CLASSIC_INTEGRITY.split('-')[1], 'base64').toString('hex');
-        assert.equal(capture.classicTexture, expected, 'Classic head draw must use the pinned Helia texture');
+        const pins = [HELIA_CLASSIC_INTEGRITY];
+        if (capture.variant === 'runner') pins.push(HELIA_RUNNER_HEAD_INTEGRITY);
+        assert.ok(pins.some(pin => Buffer.from(pin.split('-')[1], 'base64').toString('hex') === capture.classicTexture),
+            'Classic head draw must use the pinned Helia texture');
     }
     if (capture.artRevision === '16.1' || candidateRevision) {
         assert.deepEqual(capture.smoothing, [character === 'helia' && capture.variant !== 'runner']);
@@ -413,7 +431,7 @@ async function waitForRunnerCycle(page, state, direction, expectedExposures) {
             const game = window.demianGameApplication.activeGame;
             const { animator, atlas } = game.avatar;
             const route = animator.animations[state].framesByDirection[direction];
-            const crops = new Set(route.map(name => {
+            const crops = new Set(atlas.classicRunner ? route : route.map(name => {
                 const { x, y, w, h } = atlas.frames[name];
                 return [x, y, w, h].join(',');
             }));
@@ -437,7 +455,7 @@ async function waitForRunnerCycle(page, state, direction, expectedExposures) {
     const expectedRegions = await page.evaluate(({ state, direction }) => {
         const { atlas, animator } = window.demianGameApplication.activeGame.avatar;
         const route = animator.animations[state].framesByDirection[direction];
-        return new Set(route.map(name => {
+        return new Set(atlas.classicRunner ? route : route.map(name => {
             const { x, y, w, h } = atlas.frames[name];
             return [x, y, w, h].join(',');
         })).size;
@@ -565,6 +583,7 @@ try {
             await waitForRunnerCycle(page, 'run', direction, runnerGaits.run.frames);
             const capture = await page.evaluate(() => window.atlasDraws.stop());
             assertDrawnAtlas(capture);
+            if (capture.classicDrawn) assert.equal(capture.distinctCells, capture.frames.length);
             assert.ok(capture.frames.every(name => name.startsWith(`side_run_${direction}_`)));
             runnerDraws[direction] = capture;
         }

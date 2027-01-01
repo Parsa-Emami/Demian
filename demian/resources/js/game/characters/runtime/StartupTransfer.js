@@ -1,9 +1,9 @@
 import { classicTexture, HELIA_CLASSIC_INTEGRITY, useCompactWorldEntry } from '../HeliaStarlight.js';
 import { practiceAtlasPin } from './PracticeAtlas.js';
 
-const source = 'sha256-H0e5PvKEbnL/JyGfVePaR9OIJ7aINne0jsGKkw9v5gg=';
-export const HELIA_RUNNER_HEAD = 'assets/transfer/helia-runner-5d197559.webp';
-export const HELIA_RUNNER_HEAD_INTEGRITY = 'sha256-XRl1WaVgUvBbGmBPYgA1b/jWVYSSSBm0fsa8yk6mYtA=';
+const source = 'sha256-uWT+xhquDb+6FAmoKnVB7O8vH7NCJQpymFuS3sMNHls=';
+export const HELIA_RUNNER_HEAD = 'assets/transfer/helia-runner-54ccc984.webp';
+export const HELIA_RUNNER_HEAD_INTEGRITY = 'sha256-VMzJhJe1YcyiMBiU+esgddto4ewnwFSRvy77R/mG3dQ=';
 let runner;
 
 export function compactWorldTransfer({ background, slowStart }) {

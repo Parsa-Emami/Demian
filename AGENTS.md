@@ -1,5 +1,7 @@
 # Demian development instructions
 
+For every Demian animation task, start with [Mesh2Motion](https://mesh2motion.org/) and its [official repository](https://github.com/Mesh2Motion/mesh2motion-app). Remind Parsa when the brief omits it. Follow the [pinned extraction workflow](demian/tools/mesh2motion/README.md) and [Helia review](demian/docs/character-standards/sheet-reviews/helia/mesh2motion.md). Use the motion tracks for timing and posing in Classic 2D. Keep the character’s own sheet, support points, hit windows and fixed-step simulation authoritative.
+
 Use [Classic 2D direction](demian/docs/combat-universe/CLASSIC-2D.fa.md) across all 50 Combat Universe phases, characters, bosses, environments and games. Treat 2.5D as layered flat art only. Keep Hollow Knight a reference for control and readability. Author original Demian assets. Do not create or activate 3D characters. The FBX studies under CharacterLab are historical. Use CharacterLab/classic-2d.csv for active work. Test both the Canvas path and the Unreal texture HUD separately.
 
 For every Demian game task, use the project-local skills from https://github.com/gamedev-skills/awesome-gamedev-agent-skills. Start with `.agents/skills/router/SKILL.md`, then read only the skills and references relevant to the feature. This standing project preference covers graphics, animation, controls, actions, cameras, UI, AI, audio, saving, levels, testing and performance.

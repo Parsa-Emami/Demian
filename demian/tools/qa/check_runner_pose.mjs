@@ -7,7 +7,7 @@ import { chromium, webkit } from 'playwright';
 import { CLASSIC_PRACTICE_CAST, LEAD } from '../../resources/js/game/characters/ReleaseCast.js';
 import { serveLoadingSite } from '../check_loading_budget.mjs';
 
-async function sampleRun(styled) {
+async function sampleRun() {
     const app = window.demianGameApplication, game = app.activeGame;
     app.runtime.pause({ notifyGame: false });
     await game.startSession({ seed: 271 });
@@ -43,15 +43,12 @@ async function sampleRun(styled) {
             const { image, args: [dx, dy, w, h], matrix, smoothing } = draw;
             const head = window.runnerHeads.get(image);
             if (!head) throw Error('Missing head transform for ' + name);
-            const frame = avatar.atlas.frames[name], crop = !styled && avatar.slug === 'helia';
-            const cell = crop ? 96 * w / frame.w : w;
-            const x = dx - (crop ? frame.trim.x * cell / 96 : 0);
-            const y = dy - (crop ? frame.trim.y * cell / 96 : 0);
-            if (Math.abs(x + cell * .5) > .00001 || Math.abs(y + cell * .94) > .00001) throw Error('Runner pivot drift ' + name);
+            if (image.width !== 320 || image.height !== 320 || w !== h) throw Error('Incomplete runner cell ' + name);
+            if (Math.abs(dx + w * .5) > .00001 || Math.abs(dy + h * .94) > .00001) throw Error('Runner pivot drift ' + name);
             samples[name] = { tag, ...head, smoothing, grounded: model.grounded,
-                gazeX: (dx - x + w * head.eyeX / image.width) * 96 / cell,
-                gazeY: (dy - y + h * head.eyeY / image.height) * 96 / cell,
-                width: cell, height: crop ? 96 * h / frame.h : h,
+                gazeX: head.eyeX * 96 / image.width,
+                gazeY: head.eyeY * 96 / image.height,
+                width: w, height: h,
                 x: matrix.e, y: matrix.f + model.y * game.scale * matrix.d, sx: matrix.a, sy: matrix.d };
         }
     } finally {
@@ -81,7 +78,7 @@ async function capture(browser, url, slug, mobile) {
         assert.equal(await page.locator('[data-cast-choice],meta[name="demian-cast"]').count(), 0);
         assert.ok(!await page.evaluate(() => performance.getEntriesByType('resource')
             .some(r => /\/caspian\/(helia|hannaneh)\//.test(r.name))));
-        const result = await page.evaluate(sampleRun,false);
+        const result = await page.evaluate(sampleRun);
         assert.deepEqual(errors, []);
         return result;
     } finally {

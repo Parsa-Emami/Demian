@@ -42,6 +42,8 @@ function size() {
 function actor(ctx,state,reduced) {
     const pose=roofPose(state,slug,reduced);
     ctx.lineCap=ctx.lineJoin='round';
+    pose.meshMode = pose.action === 'climb' ? state.mode : pose.action;
+    pose.meshTime = state.mode === 'mantle' ? Math.min(1,state.age/32) : state.phase;
     if (slug==='helia') paintClimber(ctx,pose,art);
     else {
         ctx.scale(pose.mirror?-1:1,1);

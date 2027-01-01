@@ -10,7 +10,7 @@ export const pair = [
 ];
 
 const pinned = {
-    'classic/helia/17.0/turnaround.webp':'1f47b93ef2846e72ff27219f55e3da47d38827b6883677b48ec18a930f6fe608',
+    'classic/helia/17.0/turnaround.webp':'b964fec61aae0dbfba1409a82a7541ecef2f1fb342250a72985b92dec30d1e5b',
     'classic/hannaneh/17.0/turnaround.webp':'b807c49d8cd8fb339e3073c3c53223a9bbd31fd0718d481daf1ddd9634f41852',
     'characters/helia/dino-run-v16/sprites.webp':'fcd235e3daf9d3f363797ee5022a82031a984047e6362a32479d8a57f052e2ad',
     'characters/helia/dino-run-v16/atlas.json':'3b432d1f13d936c9ba815c6dbee21be42ec79d6ec702386c2a07bb4068ed2774',
