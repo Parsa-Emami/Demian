@@ -65,6 +65,7 @@ export default class PracticePicker extends SidebarController {
         grid.setAttribute('aria-label','شخصیت‌ها');
         const course=document.createElement('a');
         course.href='roofline.html?look='+look;
+        course.tabIndex=0;
         course.textContent='تمرین صعود';
         course.addEventListener('click',event=>{if(!this.leave())event.preventDefault();});
         const links=document.createElement('div');
